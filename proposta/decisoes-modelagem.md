@@ -62,14 +62,16 @@ Em conformidade com a Seção 9 da especificação do trabalho, registramos de f
 - **Ferramentas utilizadas:** Assistente de IA em ambiente de desenvolvimento (Antigravity / modelos Gemini), como apoio à arquitetura do código, revisão de sintaxe Turtle/OWL 2, geração do script automatizado em Python e redação inicial de documentação.
 - **Finalidades:**
   1. Estruturar o script gerador `codigo-fonte/build.py` para manter sincronizados HTML, JSON-LD e `dados.ttl`;
-  2. Revisar axiomas OWL 2 e restrições de compatibilidade com o raciocinador HermiT (substituindo tipos não suportados como `xsd:gYear` por `xsd:integer`);
-  3. Auxiliar na formulação e teste das 6 consultas SPARQL (incluindo o uso de Property Paths na Consulta 06);
-  4. Organizar as tabelas de documentação e verificar consistência entre dicionário de dados, ontologia e consultas.
+  2. Refatorar a interface do portal (`portal.js`, `estilos.css` e templates em `build.py`) para navegação operacional real com busca, filtros e alternância discreta para o Modo Web Semântica;
+  3. Revisar axiomas OWL 2 e restrições de compatibilidade com o raciocinador HermiT (substituindo tipos não suportados como `xsd:gYear` por `xsd:integer`);
+  4. Auxiliar na formulação e teste das 6 consultas SPARQL (incluindo o uso de Property Paths na Consulta 06);
+  5. Organizar as tabelas de documentação e verificar consistência entre dicionário de dados, ontologia e consultas.
 - **Síntese dos prompts relevantes utilizados:**
   - *"Analisar a especificação do trabalho em PDF e os modelos HTML/CSS do professor, propondo uma divisão de escopo e uma arquitetura unificada onde uma fonte JSON gere as páginas HTML e o grafo RDF/Turtle."*
   - *"Definir uma ontologia de aplicação em OWL 2 (Turtle) compatível com Protégé/HermiT alinhada a FOAF, Schema.org, BIBO, DC Terms e integrada à taxonomia facetada SKOS já desenvolvida na disciplina."*
   - *"Escrever as 6 consultas SPARQL correspondentes às perguntas de competência, utilizando Property Paths na consulta de unidade acadêmica e evitando uso genérico de `owl:sameAs`."*
-- **Partes geradas ou modificadas com auxílio de IA:** esqueleto do pipeline `codigo-fonte/build.py`, rascunho de `ontologia/ontologia.owl`, consultas `.rq`, diagramas Mermaid/SVG e templates de documentação em Markdown.
+  - *"Adaptar o portal web para uso operacional realista com busca e filtros diretos, ocultando a barra e metadados semânticos por padrão atrás de um botão no cabeçalho."*
+- **Partes geradas ou modificadas com auxílio de IA:** esqueleto do pipeline `codigo-fonte/build.py`, camada interativa `portal.js`, `estilos.css`, rascunho de `ontologia/ontologia.owl` / `ontologia.ttl`, consultas `.rq`, diagramas Mermaid/SVG/PNG e templates de documentação em Markdown.
 - **Como os resultados foram verificados e validados pela dupla:**
   1. **Validação sintática automática:** todos os arquivos `.owl`, `.ttl` e blocos `application/ld+json` foram validados pelo parser oficial da biblioteca Python `rdflib` (v7.6.0) com zero erros de sintaxe (totalizando 1.013 triplas no grafo unificado);
   2. **Execução real das 6 queries SPARQL:** todas as consultas em `consultas/consulta01.rq`..`consulta06.rq` foram executadas via `rdflib` e tiveram seus resultados conferidos linha a linha contra os dados de `codigo-fonte/dados_perfis.json`;

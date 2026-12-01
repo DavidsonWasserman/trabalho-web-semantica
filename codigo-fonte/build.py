@@ -431,7 +431,7 @@ def render_profile_html(
     data: dict[str, Any],
     lookup: dict[str, dict[str, Any]],
 ) -> str:
-    """Gera a página HTML individual de um perfil a partir da estrutura do professor."""
+    """Gera a página HTML individual de um perfil com visão operacional e modo semântico."""
     proj = data["projeto"]
     inst = lookup["instituicoes"][perfil["instituicao_id"]]
     uni = lookup["unidades"][perfil["unidade_id"]]
@@ -439,14 +439,16 @@ def render_profile_html(
 
     jsonld = build_jsonld_for_profile(perfil, data, lookup)
     jsonld_str = json.dumps(jsonld, ensure_ascii=False, indent=2)
+    header = render_site_header(proj, "perfil", root_prefix="../../")
 
-    # Navegação superior para os demais perfis e para o diretório
-    nav_links = ['<a href="../../index.html">← Diretório de Perfis</a>']
+    # Barra de troca rápida entre perfis (1 clique)
+    switcher_links: list[str] = []
     for p in data["perfis"]:
-        active = " (atual)" if p["id"] == perfil["id"] else ""
-        nav_links.append(f'<a href="{p["slug"]}.html">{esc(p["nome"].split(" ")[0])} {esc(p["nome"].split(" ")[-1])}{active}</a>')
-    nav_links.append('<a href="../../documentacao.html">Documentação &amp; Diagrama</a>')
-    nav_links.append('<a href="../../artefatos.html">Ontologia, RDF &amp; SPARQL</a>')
+        short_name = f"{p['nome'].split(' ')[0]} {p['nome'].split(' ')[-1]}"
+        curr_attr = ' aria-current="page"' if p["id"] == perfil["id"] else ""
+        switcher_links.append(
+            f'<a href="{esc(p["slug"])}.html"{curr_attr}>{esc(short_name)}</a>'
+        )
 
     # Formação acadêmica
     formacoes_html = "\n".join(
@@ -456,18 +458,23 @@ def render_profile_html(
         for f in perfil.get("formacoes", [])
     )
 
-    # Áreas com links LOD para Wikidata quando disponível
+    # Áreas: clique principal filtra colegas na mesma área; link ↗ leva à Wikidata (LOD)
     areas_ids = perfil.get("areas_atuacao", []) if is_docente else perfil.get("areas_interesse", [])
     areas_items: list[str] = []
     for aid in areas_ids:
         area = lookup["areas"][aid]
         ext = area.get("exact_match", [])
+        ext_link = ""
         if ext:
-            areas_items.append(
-                f'<li><a href="{esc(ext[0])}" target="_blank" rel="noopener noreferrer" title="Recurso ligado na Wikidata (skos:exactMatch)">{esc(area["nome"])} ↗</a></li>'
+            ext_link = (
+                f'<a class="area-ext-link" href="{esc(ext[0])}" target="_blank" rel="noopener noreferrer" '
+                f'aria-label="{esc(area["nome"])} na Wikidata (abre em nova aba)">↗</a>'
             )
-        else:
-            areas_items.append(f"<li>{esc(area['nome'])}</li>")
+        areas_items.append(
+            '<li class="area-pill-group">'
+            f'<a class="area-main-link" href="../../index.html?area={esc(aid)}">{esc(area["nome"])}</a>'
+            f"{ext_link}</li>"
+        )
     areas_html = "\n".join(areas_items)
 
     # Disciplinas (somente docente)
@@ -482,17 +489,37 @@ def render_profile_html(
             f'<ul class="clean-list">{disc_items}</ul></section>'
         )
 
-    # Projetos e grupos de pesquisa
+    # Projetos e grupos de pesquisa com links diretos para os colegas participantes
     projetos_items: list[str] = []
     for pid in perfil.get("projetos", []):
         pr = lookup["projetos"][pid]
+        colegas_links = [
+            f'<a href="{esc(p["slug"])}.html">{esc(p["nome"])}</a>'
+            for p in data["perfis"]
+            if p["id"] != perfil["id"] and pid in p.get("projetos", [])
+        ]
+        colegas_txt = (
+            f"<br><small>Participantes relacionados: {', '.join(colegas_links)}</small>"
+            if colegas_links
+            else ""
+        )
         projetos_items.append(
-            f"<li><strong>{esc(pr['titulo'])}</strong> — {esc(pr['descricao'])}</li>"
+            f"<li><strong>{esc(pr['titulo'])}</strong> — {esc(pr['descricao'])}{colegas_txt}</li>"
         )
     for g in perfil.get("grupos", []):
         grp = lookup["grupos"][g["grupo_id"]]
+        membros_links = [
+            f'<a href="{esc(p["slug"])}.html">{esc(p["nome"])}</a>'
+            for p in data["perfis"]
+            if p["id"] != perfil["id"] and any(mg["grupo_id"] == g["grupo_id"] for mg in p.get("grupos", []))
+        ]
+        membros_txt = (
+            f"<br><small>Outros membros: {', '.join(membros_links)}</small>"
+            if membros_links
+            else ""
+        )
         projetos_items.append(
-            f"<li><strong>{esc(grp['nome'])}</strong> — {esc(g['papel'])}.</li>"
+            f"<li><strong>{esc(grp['nome'])}</strong> — {esc(g['papel'])}.{membros_txt}</li>"
         )
     for ativ in perfil.get("atividades_extra", []):
         projetos_items.append(f"<li>{esc(ativ)}</li>")
@@ -520,15 +547,17 @@ def render_profile_html(
         pub_items.append(f"<li>{esc(pub['citacao'])}{doi_txt}{coautor_txt}</li>")
     pubs_html = "\n".join(pub_items) if pub_items else "<li>Nenhuma publicação cadastrada.</li>"
 
-    # Vínculo institucional
+    # Vínculo institucional navegável
     if is_docente:
         dep = lookup["departamentos"][perfil["departamento_id"]]
         dep_ou_curso_label = "Departamento"
         dep_ou_curso_val = dep["nome"]
+        vinculo_id = dep["id"]
     else:
         curso = lookup["cursos"][perfil["curso_id"]]
         dep_ou_curso_label = "Curso"
         dep_ou_curso_val = curso["nome"]
+        vinculo_id = curso["id"]
 
     # Classificações SKOS
     skos_tags = "\n".join(
@@ -543,6 +572,8 @@ def render_profile_html(
 
     recurso_uri = f"{proj['namespace_dados']}{perfil['id']}"
     eyebrow_label = "Perfil de docente" if is_docente else "Perfil de discente"
+    tipo_grupo_label = "Docentes" if is_docente else "Discentes"
+    tipo_slug = "docente" if is_docente else "discente"
     areas_title = "Áreas de atuação e interesses" if is_docente else "Áreas de interesse"
     proj_title = "Projetos e grupos de pesquisa" if is_docente else "Projetos, grupos e atividades"
     pubs_title = "Publicações selecionadas" if is_docente else "Produções e trabalhos"
@@ -553,28 +584,34 @@ def render_profile_html(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Perfil acadêmico semântico de {esc(perfil['nome'])} — {esc(inst['sigla'])}.">
-  <title>{esc(perfil['nome'])} | {esc(inst['sigla'])}</title>
+  <meta name="description" content="Perfil acadêmico de {esc(perfil['nome'])} — {esc(inst['sigla'])}.">
+  <title>{esc(perfil['nome'])} | {esc(proj['titulo'])}</title>
   <link rel="stylesheet" href="../../estilos.css">
   <link rel="alternate" type="text/turtle" href="../../ontologia/dados.ttl" title="Dados RDF (Turtle)">
+  <script src="../../portal.js" defer></script>
   <script type="application/ld+json">
 {jsonld_str}
   </script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="../../index.html" class="site-title">{esc(inst['nome'])} ({esc(inst['sigla'])})</a>
-      <p class="site-subtitle">Diretório Semântico de Perfis Acadêmicos · {esc(uni['nome'])} ({esc(uni['sigla'])})</p>
-      <nav class="top-nav" aria-label="Navegação entre perfis">
-        {' '.join(nav_links)}
-      </nav>
-    </div>
-  </header>
+<body data-default-semantic="false">
+{header}
 
-  <main>
+  <main id="conteudo-principal" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Caminho de navegação">
+      <a href="../../index.html">Portal</a>
+      <span aria-hidden="true">/</span>
+      <a href="../../index.html?tipo={tipo_slug}">{tipo_grupo_label}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{esc(perfil['nome'])}</span>
+    </nav>
+
+    <nav class="quick-switcher" aria-label="Acesso rápido a perfis">
+      <span class="quick-switcher-label">Perfis relacionados:</span>
+      {''.join(switcher_links)}
+    </nav>
+
     <section class="profile-heading" aria-labelledby="nome">
-      <img class="profile-photo" src="../../foto-exemplo.svg" alt="Avatar ilustrativo de {esc(perfil['nome'])}">
+      <img class="profile-photo" src="../../foto-exemplo.svg" alt="Avatar ilustrativo de {esc(perfil['nome'])}" width="140" height="140">
       <div>
         <p class="eyebrow">{eyebrow_label}</p>
         <h1 id="nome">{esc(perfil['nome'])}</h1>
@@ -602,7 +639,8 @@ def render_profile_html(
           <ul class="tag-list">
             {areas_html}
           </ul>
-          <p class="note">Links marcados com ↗ apontam para conceitos equivalentes na Wikidata (<code>skos:exactMatch</code>).</p>
+          <p class="note">Clique no nome da área para filtrar outros perfis com interesse em comum ou em ↗ para abrir o conceito na Wikidata.</p>
+          <p class="note semantic-only">Equivalência conceitual LOD declarada via <code>skos:exactMatch</code>.</p>
         </section>
 
         {disciplinas_section}
@@ -626,14 +664,28 @@ def render_profile_html(
         <section class="card">
           <h2>Vínculo institucional</h2>
           <dl class="contact-list">
-            <div><dt>Instituição</dt><dd><a href="{esc(inst['same_as'][0])}" target="_blank" rel="noopener noreferrer">{esc(inst['sigla'])} — {esc(inst['nome'])}</a></dd></div>
+            <div><dt>Instituição</dt><dd><a href="{esc(inst['url'])}" target="_blank" rel="noopener noreferrer">{esc(inst['sigla'])} — {esc(inst['nome'])}</a></dd></div>
             <div><dt>Unidade</dt><dd>{esc(uni['nome'])} ({esc(uni['sigla'])})</dd></div>
-            <div><dt>{dep_ou_curso_label}</dt><dd>{esc(dep_ou_curso_val)}</dd></div>
+            <div><dt>{dep_ou_curso_label}</dt><dd><a href="../../index.html?vinculo={esc(vinculo_id)}">{esc(dep_ou_curso_val)}</a></dd></div>
             <div><dt>E-mail</dt><dd><a href="mailto:{esc(perfil['email'])}">{esc(perfil['email'])}</a></dd></div>
           </dl>
         </section>
 
         <section class="card">
+          <h2>Página pessoal</h2>
+          <p><a href="{esc(perfil['pagina_pessoal'])}" target="_blank" rel="noopener noreferrer">Acesse a página pessoal</a></p>
+          <p class="note">URL institucional canônica deste perfil acadêmico.</p>
+        </section>
+
+        <section class="card">
+          <h2>Redes e perfis acadêmicos</h2>
+          <ul class="social-links">
+            {redes_html}
+          </ul>
+          <p class="note semantic-only">Identificadores acadêmicos conectados via <code>rdfs:seeAlso</code> e <code>schema:sameAs</code>.</p>
+        </section>
+
+        <section class="card semantic-only" id="metadados-lod">
           <h2>Metadados Semânticos &amp; LOD</h2>
           <p class="note">URI do recurso no grafo RDF:</p>
           <p class="lod-uri">{esc(recurso_uri)}</p>
@@ -643,24 +695,21 @@ def render_profile_html(
           </ul>
           <p class="note" style="margin-top:.75rem;">
             <a href="../../ontologia/dados.ttl">Baixar dados.ttl</a> ·
-            <a href="../../ontologia/ontologia.ttl">Ontologia (Turtle)</a> ·
-            <a href="../../ontologia/ontologia.owl">Ontologia (RDF/XML)</a>
+            <a href="../../ontologia/ontologia.ttl">Ontologia (.ttl)</a> ·
+            <a href="../../ontologia/ontologia.owl">Ontologia (.owl)</a>
           </p>
-        </section>
-
-        <section class="card">
-          <h2>Redes e perfis acadêmicos</h2>
-          <ul class="social-links">
-            {redes_html}
-          </ul>
-          <p class="note">Identificadores acadêmicos conectados via <code>rdfs:seeAlso</code> e <code>schema:sameAs</code>.</p>
+          <details class="jsonld-details">
+            <summary>Ver JSON-LD embutido nesta página</summary>
+            <pre class="code-box">{esc(jsonld_str)}</pre>
+          </details>
         </section>
       </aside>
     </div>
   </main>
 
   <footer class="site-footer">
-    Perfil gerado automaticamente a partir de <code>codigo-fonte/dados_perfis.json</code> e alinhado à ontologia OWL/RDF do projeto · Licença: <a href="{esc(proj['licenca'])}" target="_blank" rel="noopener noreferrer">{esc(proj['licenca_nome'])}</a> · Atualizado em {esc(proj['data_atualizacao'])}.
+    <span>{esc(inst['sigla'])} · {esc(uni['nome'])} ({esc(uni['sigla'])}) · Licença: <a href="{esc(proj['licenca'])}" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Atualizado em {esc(proj['data_atualizacao'])}.</span>
+    <button type="button" class="btn-outline" data-enable-semantic="metadados-lod">Inspecionar metadados LOD desta página</button>
   </footer>
 </body>
 </html>
@@ -760,34 +809,102 @@ def generate_resultados_md(sparql_results: list[dict[str, Any]], proj: dict[str,
     return "\n".join(lines)
 
 
-def render_site_header(proj: dict[str, Any], active_page: str) -> str:
-    """Renderiza o cabeçalho padrão das páginas principais do portal."""
-    nav_items = [
-        ("index.html", "Diretório de Perfis"),
-        ("documentacao.html", "Documentação &amp; Diagrama"),
-        ("artefatos.html", "Ontologia, RDF &amp; SPARQL"),
-    ]
-    nav_html = " ".join(
-        f'<a href="{href}">{label}{" (atual)" if href == active_page else ""}</a>'
-        for href, label in nav_items
+def render_site_header(
+    proj: dict[str, Any],
+    active_page: str,
+    root_prefix: str = "",
+    triples_count: int | None = None,
+) -> str:
+    """Renderiza o cabeçalho operacional compacto e a barra recolhível de Web Semântica."""
+    is_home = active_page == "index.html"
+    is_semantic_page = active_page in ("documentacao.html", "artefatos.html")
+
+    if is_home:
+        op_links = [
+            ("index.html", "Pessoas", ' data-nav-filter="todos"', active_page == "index.html"),
+            ("#docentes", "Docentes", ' data-nav-filter="docente"', False),
+            ("#discentes", "Discentes", ' data-nav-filter="discente"', False),
+            ("#projetos", "Projetos &amp; Grupos", "", False),
+            ("#publicacoes", "Publicações", "", False),
+        ]
+    else:
+        op_links = [
+            (f"{root_prefix}index.html", "Pessoas", "", False),
+            (f"{root_prefix}index.html?tipo=docente", "Docentes", "", False),
+            (f"{root_prefix}index.html?tipo=discente", "Discentes", "", False),
+            (f"{root_prefix}index.html#projetos", "Projetos &amp; Grupos", "", False),
+            (f"{root_prefix}index.html#publicacoes", "Publicações", "", False),
+        ]
+
+    op_html = "\n          ".join(
+        f'<li><a href="{href}"{extra}{" aria-current=\"page\"" if current else ""}>{label}</a></li>'
+        for href, label, extra, current in op_links
     )
-    return f"""  <header class="site-header">
+
+    sem_links = [
+        (f"{root_prefix}documentacao.html", "Documentação &amp; Diagrama", active_page == "documentacao.html"),
+        (f"{root_prefix}artefatos.html", "Ontologia, RDF &amp; SPARQL", active_page == "artefatos.html"),
+        (f"{root_prefix}ontologia/dados.ttl", "Dados RDF (.ttl)", False),
+        (f"{root_prefix}ontologia/ontologia.ttl", "Ontologia (.ttl)", False),
+        (f"{root_prefix}ontologia/ontologia.owl", "Ontologia (.owl)", False),
+    ]
+    sem_html = "\n          ".join(
+        f'<li><a href="{href}"{" aria-current=\"page\"" if current else ""}>{label}</a></li>'
+        for href, label, current in sem_links
+    )
+
+    hidden_attr = "" if is_semantic_page else " hidden"
+    pressed_val = "true" if is_semantic_page else "false"
+    btn_text = "Modo Web Semântica: Ativo" if is_semantic_page else "Modo Web Semântica"
+    triples_badge = (
+        f'<span class="semantic-meta-badge">Grafo validado: <strong>{triples_count} triplas</strong> · OWL 2 + SKOS</span>'
+        if triples_count is not None
+        else '<span class="semantic-meta-badge">Camada LOD · OWL 2 + W3C SKOS + JSON-LD</span>'
+    )
+
+    return f"""  <a href="#conteudo-principal" class="skip-link visually-hidden">Ir para o conteúdo principal</a>
+  <header class="site-header">
     <div class="header-inner">
-      <a href="index.html" class="site-title">{esc(proj['titulo'])}</a>
-      <p class="site-subtitle">{esc(proj['subtitulo'])}</p>
-      <nav class="top-nav" aria-label="Navegação principal">
-        {nav_html}
-        <a href="ontologia/dados.ttl">Dados RDF (bruto)</a>
-        <a href="ontologia/ontologia.ttl">Ontologia (bruto)</a>
-      </nav>
+      <div class="header-bar">
+        <div class="brand-block">
+          <a href="{root_prefix}index.html" class="site-title">{esc(proj['titulo'])}</a>
+          <p class="site-subtitle">{esc(proj['subtitulo'])}</p>
+        </div>
+        <div class="header-controls">
+          <nav class="op-nav" aria-label="Navegação do portal">
+            <ul>
+              {op_html}
+            </ul>
+          </nav>
+          <button
+            id="toggle-semantic-btn"
+            class="semantic-toggle-btn"
+            type="button"
+            aria-expanded="{pressed_val}"
+            aria-pressed="{pressed_val}"
+            aria-controls="semantic-toolbar"
+          >
+            <span class="semantic-dot" aria-hidden="true"></span>
+            <span class="semantic-label">{btn_text}</span>
+          </button>
+        </div>
+      </div>
     </div>
+    <nav id="semantic-toolbar" class="semantic-toolbar" aria-label="Ferramentas de Web Semântica e Linked Open Data"{hidden_attr}>
+      <div class="semantic-toolbar-inner">
+        <ul class="semantic-toolbar-links">
+          {sem_html}
+        </ul>
+        {triples_badge}
+      </div>
+    </nav>
   </header>"""
 
 
-def render_documentacao_html(data: dict[str, Any]) -> str:
+def render_documentacao_html(data: dict[str, Any], triples_count: int) -> str:
     """Gera `documentacao.html` na raiz com diagrama, vocabulários, dicionário e decisões."""
     proj = data["projeto"]
-    header = render_site_header(proj, "documentacao.html")
+    header = render_site_header(proj, "documentacao.html", triples_count=triples_count)
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -796,18 +913,20 @@ def render_documentacao_html(data: dict[str, Any]) -> str:
   <meta name="description" content="Documentação da Ontologia, Vocabulários e Decisões de Modelagem — {esc(proj['titulo'])}.">
   <title>Documentação &amp; Diagrama | {esc(proj['titulo'])}</title>
   <link rel="stylesheet" href="estilos.css">
+  <script src="portal.js" defer></script>
 </head>
-<body>
+<body data-default-semantic="true">
 {header}
 
-  <main>
+  <main id="conteudo-principal" tabindex="-1">
     <section class="card">
       <p class="eyebrow">Documentação Técnica e Modelagem Semântica</p>
       <h1>Diagrama, Ontologia e Vocabulários</h1>
       <p>
-        Esta página reúne de forma visual a arquitetura semântica do portal. Os arquivos originais em Markdown também estão disponíveis no repositório GitHub para consulta detalhada.
+        Esta página reúne a arquitetura semântica que sustenta o portal. Os arquivos completos em Markdown estão disponíveis no repositório GitHub para consulta detalhada.
       </p>
       <p>
+        <a class="btn-outline" href="index.html">← Voltar ao Portal Operacional</a>
         <a class="btn-outline" href="{REPO_GITHUB_BASE}/proposta/descricao.md" target="_blank" rel="noopener noreferrer">Proposta (descricao.md) ↗</a>
         <a class="btn-outline" href="{REPO_GITHUB_BASE}/proposta/decisoes-modelagem.md" target="_blank" rel="noopener noreferrer">Decisões e IA (decisoes-modelagem.md) ↗</a>
         <a class="btn-outline" href="{REPO_GITHUB_BASE}/documentacao/dicionario-dados.md" target="_blank" rel="noopener noreferrer">Dicionário de Dados ↗</a>
@@ -819,8 +938,12 @@ def render_documentacao_html(data: dict[str, Any]) -> str:
     <section class="card">
       <h2>1. Diagrama Conceitual e da Ontologia (<code>acad:</code>)</h2>
       <p class="note">Triângulos vazados indicam herança (<code>rdfs:subClassOf</code>); setas sólidas indicam propriedades de objeto (<code>owl:ObjectProperty</code>).</p>
+      <p>
+        <a class="btn-outline" href="documentacao/diagrama.svg">Abrir diagrama SVG</a>
+        <a class="btn-outline" href="documentacao/diagrama.png">Abrir diagrama PNG</a>
+      </p>
       <div class="diagram-wrap">
-        <img src="documentacao/diagrama.svg" alt="Diagrama da Ontologia de Perfis Acadêmicos (acad:)">
+        <img src="documentacao/diagrama.svg" alt="Diagrama da Ontologia de Perfis Acadêmicos (acad:)" width="1180" height="780">
       </div>
     </section>
 
@@ -829,7 +952,7 @@ def render_documentacao_html(data: dict[str, Any]) -> str:
       <div style="overflow-x:auto;">
         <table class="data-table">
           <thead>
-            <tr><th>Vocabulário</th><th>Prefixo</th><th>Uso e Alinhamento no Projeto</th></tr>
+            <tr><th scope="col">Vocabulário</th><th scope="col">Prefixo</th><th scope="col">Uso e Alinhamento no Projeto</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>FOAF</strong></td><td><code>foaf:</code></td><td>Base de agentes, organizações e projetos (<code>acad:Pessoa ⊑ foaf:Person</code>, <code>acad:nome ⊑ foaf:name</code>, <code>foaf:mbox</code>).</td></tr>
@@ -859,7 +982,7 @@ def render_documentacao_html(data: dict[str, Any]) -> str:
       <div style="overflow-x:auto;">
         <table class="data-table">
           <thead>
-            <tr><th>Classe / Propriedade</th><th>Domínio → Alcance / Restrição</th><th>Descrição</th></tr>
+            <tr><th scope="col">Classe / Propriedade</th><th scope="col">Domínio → Alcance / Restrição</th><th scope="col">Descrição</th></tr>
           </thead>
           <tbody>
             <tr><td><code>acad:Docente</code></td><td><code>lotadoEm min 1 Departamento</code></td><td>Professor/pesquisador vinculado a departamento acadêmico.</td></tr>
@@ -876,17 +999,22 @@ def render_documentacao_html(data: dict[str, Any]) -> str:
   </main>
 
   <footer class="site-footer">
-    Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ · Atualizado em {esc(proj['data_atualizacao'])}.
+    <span>Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ · Atualizado em {esc(proj['data_atualizacao'])}.</span>
+    <a class="btn-outline" href="index.html">← Voltar ao Portal Operacional</a>
   </footer>
 </body>
 </html>
 """
 
 
-def render_artefatos_html(data: dict[str, Any], sparql_results: list[dict[str, Any]]) -> str:
+def render_artefatos_html(
+    data: dict[str, Any],
+    sparql_results: list[dict[str, Any]],
+    triples_count: int,
+) -> str:
     """Gera `artefatos.html` exibindo ontologia, SKOS, dados RDF e queries SPARQL formatados."""
     proj = data["projeto"]
-    header = render_site_header(proj, "artefatos.html")
+    header = render_site_header(proj, "artefatos.html", triples_count=triples_count)
 
     ont_ttl_txt = ONTOLOGIA_TTL_PATH.read_text(encoding="utf-8")
     ont_owl_txt = ONTOLOGIA_OWL_PATH.read_text(encoding="utf-8")
@@ -895,7 +1023,7 @@ def render_artefatos_html(data: dict[str, Any], sparql_results: list[dict[str, A
 
     sparql_sections: list[str] = []
     for item in sparql_results:
-        headers = "".join(f"<th>{esc(v)}</th>" for v in item["vars"])
+        headers = "".join(f'<th scope="col">{esc(v)}</th>' for v in item["vars"])
         body_rows = ""
         for r in item["rows"]:
             tds = "".join(f"<td><code>{esc(compact_uri(c, proj))}</code></td>" for c in r)
@@ -927,18 +1055,20 @@ def render_artefatos_html(data: dict[str, Any], sparql_results: list[dict[str, A
   <meta name="description" content="Visualizador de Ontologia OWL/Turtle, Taxonomia SKOS, Dados RDF e Consultas SPARQL — {esc(proj['titulo'])}.">
   <title>Ontologia, RDF &amp; SPARQL | {esc(proj['titulo'])}</title>
   <link rel="stylesheet" href="estilos.css">
+  <script src="portal.js" defer></script>
 </head>
-<body>
+<body data-default-semantic="true">
 {header}
 
-  <main>
+  <main id="conteudo-principal" tabindex="-1">
     <section class="card">
       <p class="eyebrow">Artefatos Legíveis por Máquina &amp; Evidências SPARQL</p>
       <h1>Ontologia OWL, SKOS, Dados RDF e Consultas</h1>
       <p>
-        Arquivos <code>.ttl</code> e <code>.owl</code> são serializações formais de grafos semânticos (texto/XML). Abaixo você pode inspecionar o conteúdo completo diretamente no navegador com formatação legível ou acessar os arquivos originais para uso em ferramentas como Protégé e <code>rdflib</code>.
+        Arquivos <code>.ttl</code> e <code>.owl</code> são serializações formais de grafos semânticos ({triples_count} triplas no grafo unificado). Abaixo estão os arquivos completos publicados pelo portal e os resultados das 6 perguntas de competência.
       </p>
       <p>
+        <a class="btn-outline" href="index.html">← Voltar ao Portal Operacional</a>
         <a class="btn-outline" href="#ontologia-ttl">Ontologia (Turtle)</a>
         <a class="btn-outline" href="#ontologia-owl">Ontologia (RDF/XML)</a>
         <a class="btn-outline" href="#skos-ttl">Taxonomia SKOS</a>
@@ -994,7 +1124,8 @@ def render_artefatos_html(data: dict[str, Any], sparql_results: list[dict[str, A
   </main>
 
   <footer class="site-footer">
-    Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ · Atualizado em {esc(proj['data_atualizacao'])}.
+    <span>Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ · Atualizado em {esc(proj['data_atualizacao'])}.</span>
+    <a class="btn-outline" href="index.html">← Voltar ao Portal Operacional</a>
   </footer>
 </body>
 </html>
@@ -1005,36 +1136,162 @@ def render_index_html(
     data: dict[str, Any],
     sparql_results: list[dict[str, Any]],
     triples_count: int,
+    lookup: dict[str, dict[str, Any]],
 ) -> str:
-    """Gera o `index.html` público na raiz do repositório."""
+    """Gera `index.html` com visão operacional (busca, filtros, perfis, projetos, publicações) e camada semântica sob demanda."""
     proj = data["projeto"]
-    header = render_site_header(proj, "index.html")
+    header = render_site_header(proj, "index.html", triples_count=triples_count)
 
-    docentes_cards: list[str] = []
-    discentes_cards: list[str] = []
+    docentes_count = sum(1 for p in data["perfis"] if p["tipo_perfil"] == "docente")
+    discentes_count = sum(1 for p in data["perfis"] if p["tipo_perfil"] == "discente")
+
+    # Opções do select de Departamento / Curso
+    vinculo_options: list[str] = ['<option value="">Todos os departamentos e cursos</option>']
+    for dep in data["departamentos"]:
+        vinculo_options.append(f'<option value="{esc(dep["id"])}">{esc(dep["nome"])}</option>')
+    for cur in data["cursos"]:
+        vinculo_options.append(f'<option value="{esc(cur["id"])}">{esc(cur["nome"])}</option>')
+
+    # Chips clicáveis para filtrar por Área de Conhecimento
+    area_chips: list[str] = []
+    for area in data["areas_conhecimento"]:
+        area_chips.append(
+            f'<button type="button" class="filter-chip" data-filter-area="{esc(area["id"])}" aria-pressed="false">{esc(area["nome"])}</button>'
+        )
+
+    # Cards operacionais dos perfis (com data-* para busca e filtro instantâneo)
+    profile_cards: list[str] = []
     for p in data["perfis"]:
-        card = f"""
-        <article class="profile-card">
-          <div>
-            <p class="eyebrow">{'Docente' if p['tipo_perfil'] == 'docente' else 'Discente'}</p>
-            <h3>{esc(p['nome'])}</h3>
-            <p class="role">{esc(p['cargo'])}</p>
-            <p class="note">{esc(p['resumo_topo'])}</p>
-            <p class="lod-uri">{esc(proj['namespace_dados'])}{esc(p['id'])}</p>
-          </div>
-          <div>
-            <a class="btn" href="exemplos/perfis/{esc(p['slug'])}.html">Abrir perfil semântico</a>
-          </div>
-        </article>
-        """
-        if p["tipo_perfil"] == "docente":
-            docentes_cards.append(card)
-        else:
-            discentes_cards.append(card)
+        is_docente = p["tipo_perfil"] == "docente"
+        vinculo_id = p["departamento_id"] if is_docente else p["curso_id"]
+        vinculo_nome = (
+            lookup["departamentos"][vinculo_id]["nome"]
+            if is_docente
+            else lookup["cursos"][vinculo_id]["nome"]
+        )
+        area_ids = p.get("areas_atuacao", []) if is_docente else p.get("areas_interesse", [])
+        area_names = [lookup["areas"][aid]["nome"] for aid in area_ids]
+        disc_names = [lookup["disciplinas"][did]["nome"] for did in p.get("disciplinas", [])]
+        proj_titles = [lookup["projetos"][pid]["titulo"] for pid in p.get("projetos", [])]
+        pubs_count = sum(1 for pub in data["publicacoes"] if p["id"] in pub.get("autores", []))
+        projs_count = len(p.get("projetos", []))
 
+        search_blob = " ".join([
+            p["nome"],
+            p["cargo"],
+            p["resumo_topo"],
+            vinculo_nome,
+            *area_names,
+            *disc_names,
+            *proj_titles,
+        ])
+
+        area_pills = "\n              ".join(
+            f"<li>{esc(name)}</li>" for name in area_names[:3]
+        )
+        badge_cls = "badge-role" if is_docente else "badge-role is-discente"
+        badge_txt = "Docente" if is_docente else "Discente"
+
+        profile_cards.append(f"""
+        <article
+          class="profile-card"
+          data-profile-card
+          data-tipo="{esc(p['tipo_perfil'])}"
+          data-vinculo="{esc(vinculo_id)}"
+          data-areas="{esc(' '.join(area_ids))}"
+          data-search="{esc(search_blob)}"
+        >
+          <div>
+            <div class="card-head">
+              <img class="card-avatar" src="foto-exemplo.svg" alt="Avatar de {esc(p['nome'])}" width="64" height="64">
+              <div>
+                <span class="{badge_cls}">{badge_txt}</span>
+                <h3><a href="exemplos/perfis/{esc(p['slug'])}.html">{esc(p['nome'])}</a></h3>
+                <p class="card-sub">{esc(p['cargo'])}</p>
+              </div>
+            </div>
+            <p class="card-meta">{esc(p['resumo_topo'])} · <a href="mailto:{esc(p['email'])}">{esc(p['email'])}</a></p>
+            <ul class="mini-tags" aria-label="Áreas principais">
+              {area_pills}
+            </ul>
+            <p class="lod-uri semantic-only">{esc(proj['namespace_dados'])}{esc(p['id'])}</p>
+          </div>
+          <div class="card-footer-row">
+            <span class="card-counts">{projs_count} projeto(s) · {pubs_count} publicação(ões)</span>
+            <a class="btn" href="exemplos/perfis/{esc(p['slug'])}.html">Ver perfil completo</a>
+          </div>
+        </article>""")
+
+    # Projetos de pesquisa + Grupos de pesquisa com links diretos para participantes
+    proj_boxes: list[str] = []
+    for pr in data["projetos_pesquisa"]:
+        coord = lookup["perfis"][pr["coordenador_id"]]
+        participantes = [
+            p for p in data["perfis"] if pr["id"] in p.get("projetos", [])
+        ]
+        part_pills = "\n            ".join(
+            f'<a class="person-pill" href="exemplos/perfis/{esc(p["slug"])}.html">{esc(p["nome"])}</a>'
+            for p in participantes
+        )
+        proj_boxes.append(f"""
+        <article class="entity-box">
+          <p class="eyebrow">Projeto de Pesquisa</p>
+          <h3>{esc(pr['titulo'])}</h3>
+          <p>{esc(pr['descricao'])}</p>
+          <p class="note">Coordenação: <a href="exemplos/perfis/{esc(coord['slug'])}.html">{esc(coord['nome'])}</a></p>
+          <div class="people-inline">
+            <span class="note">Equipe:</span>
+            {part_pills}
+          </div>
+        </article>""")
+
+    for grp in data["grupos_pesquisa"]:
+        membros = [
+            p for p in data["perfis"]
+            if any(mg["grupo_id"] == grp["id"] for mg in p.get("grupos", []))
+        ]
+        membros_pills = "\n            ".join(
+            f'<a class="person-pill" href="exemplos/perfis/{esc(p["slug"])}.html">{esc(p["nome"])}</a>'
+            for p in membros
+        )
+        proj_boxes.append(f"""
+        <article class="entity-box">
+          <p class="eyebrow">Grupo de Pesquisa</p>
+          <h3>{esc(grp['nome'])}</h3>
+          <p>{esc(grp['descricao'])}</p>
+          <div class="people-inline">
+            <span class="note">Integrantes:</span>
+            {membros_pills}
+          </div>
+        </article>""")
+
+    # Publicações recentes ordenadas por ano descendente com autores clicáveis
+    pubs_sorted = sorted(data["publicacoes"], key=lambda x: x.get("ano", 0), reverse=True)
+    pub_items_html: list[str] = []
+    for pub in pubs_sorted:
+        autor_pills = "\n            ".join(
+            f'<a class="person-pill" href="exemplos/perfis/{esc(lookup["perfis"][aid]["slug"])}.html">{esc(lookup["perfis"][aid]["nome"])}</a>'
+            for aid in pub.get("autores", [])
+        )
+        doi_txt = f' · DOI: <code>{esc(pub["doi"])}</code>' if pub.get("doi") else ""
+        ext_txt = (
+            f' · <a href="{esc(pub["see_also"][0])}" target="_blank" rel="noopener noreferrer">Registro OpenAlex ↗</a>'
+            if pub.get("see_also")
+            else ""
+        )
+        pub_items_html.append(f"""
+        <li class="pub-item">
+          <p><span class="pub-year">{esc(pub['ano'])}</span>{esc(pub['citacao'])}{doi_txt}{ext_txt}</p>
+          <div class="people-inline">
+            <span class="note">Autores:</span>
+            {autor_pills}
+          </div>
+        </li>""")
+
+    # Bloco SPARQL (exibido apenas quando Modo Web Semântica estiver ativo)
     sparql_blocks: list[str] = []
     for item in sparql_results:
-        headers = "".join(f"<th>{esc(v)}</th>" for v in item["vars"])
+        headers = "".join(f'<th scope="col">{esc(v)}</th>' for v in item["vars"])
         body_rows = ""
         for r in item["rows"]:
             tds = "".join(f"<td><code>{esc(compact_uri(c, proj))}</code></td>" for c in r)
@@ -1057,69 +1314,128 @@ def render_index_html(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{esc(proj['titulo'])} — Trabalho de Web Semântica e Linked Open Data (UFRRJ).">
+  <meta name="description" content="{esc(proj['titulo'])} — Consulte docentes, discentes, áreas de pesquisa, projetos e publicações do ICEx/UFRRJ.">
   <title>{esc(proj['titulo'])}</title>
   <link rel="stylesheet" href="estilos.css">
   <link rel="alternate" type="text/turtle" href="ontologia/dados.ttl" title="Dados RDF (Turtle)">
+  <script src="portal.js" defer></script>
 </head>
-<body>
+<body data-default-semantic="false">
 {header}
 
-  <main>
-    <section class="card">
-      <p class="eyebrow">Web Semântica e Linked Open Data · UFRRJ</p>
-      <h1>Perfis Acadêmicos Conectados</h1>
-      <p>
-        Portal demonstrativo construído a partir de fonte de dados estruturada única (<code>codigo-fonte/dados_perfis.json</code>),
-        com ontologia própria em <strong>OWL 2</strong> (<code>acad:</code>), vocabulário controlado em <strong>W3C SKOS</strong> (<code>pes:</code>),
-        serialização <strong>RDF/Turtle</strong>, JSON-LD embutido nas páginas e ligações com <strong>Wikidata</strong>, <strong>DBpedia</strong>, <strong>ORCID</strong> e <strong>Lattes</strong>.
-      </p>
+  <main id="conteudo-principal" tabindex="-1">
+    <section class="card hero-portal">
+      <div>
+        <p class="eyebrow">Instituto de Ciências Exatas (ICEx) · UFRRJ</p>
+        <h1>Diretório de Perfis Acadêmicos</h1>
+        <p class="lead">
+          Consulte professores e estudantes, filtre por departamento, curso ou área de pesquisa e navegue diretamente pelos projetos em andamento e publicações em coautoria.
+        </p>
+      </div>
+      <div class="hero-stats" aria-label="Resumo do diretório">
+        <span class="stat-pill">{docentes_count} Docentes</span>
+        <span class="stat-pill">{discentes_count} Discentes</span>
+        <span class="stat-pill">{len(data['projetos_pesquisa'])} Projetos</span>
+        <span class="stat-pill">{len(data['publicacoes'])} Publicações</span>
+      </div>
+    </section>
+
+    <section class="card" id="perfis">
+      <div class="section-head">
+        <h2>Pessoas</h2>
+        <button type="button" id="limpar-filtros-topo" class="btn-outline" hidden>Limpar filtros</button>
+      </div>
+
+      <div class="filter-panel" role="search" aria-label="Filtrar perfis acadêmicos">
+        <div class="filter-grid">
+          <div class="field-group">
+            <label for="busca-perfis">Buscar por nome, disciplina, área ou projeto</label>
+            <input
+              id="busca-perfis"
+              class="search-input"
+              type="search"
+              placeholder="Ex.: Ana Silva, Web Semântica, Banco de Dados..."
+              autocomplete="off"
+            >
+          </div>
+          <div class="field-group">
+            <label for="filtro-vinculo">Departamento ou Curso</label>
+            <select id="filtro-vinculo" class="select-input">
+              {''.join(vinculo_options)}
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="chip-group" role="group" aria-label="Filtrar por vínculo">
+            <span class="chip-group-label">Vínculo:</span>
+            <button type="button" class="filter-chip" data-filter-tipo="todos" aria-pressed="true">Todos ({len(data['perfis'])})</button>
+            <button type="button" class="filter-chip" data-filter-tipo="docente" aria-pressed="false">Docentes ({docentes_count})</button>
+            <button type="button" class="filter-chip" data-filter-tipo="discente" aria-pressed="false">Discentes ({discentes_count})</button>
+          </div>
+        </div>
+
+        <div class="areas-filter-bar" role="group" aria-label="Filtrar por área de conhecimento">
+          <span class="chip-group-label">Áreas:</span>
+          {''.join(area_chips)}
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <p class="results-count" id="contador-perfis" aria-live="polite">Exibindo todos os {len(data['perfis'])} perfis cadastrados.</p>
+        <p class="active-filter-badge" id="filtro-ativo-badge" hidden></p>
+      </div>
+
+      <div class="grid-cards" id="perfis-grid">
+        {''.join(profile_cards)}
+      </div>
+
+      <div class="empty-state" id="sem-resultados" hidden>
+        <p><strong>Nenhum perfil corresponde aos critérios selecionados.</strong></p>
+        <p class="note">Tente limpar os filtros ou buscar por outro termo (ex.: Web Semântica, Dados Abertos, IA).</p>
+        <button type="button" id="limpar-filtros" class="btn-outline">Limpar todos os filtros</button>
+      </div>
+    </section>
+
+    <section class="card" id="projetos">
+      <h2>Projetos e Grupos de Pesquisa</h2>
+      <p class="note">Selecione qualquer participante para abrir o perfil correspondente.</p>
+      <div class="two-col-grid">
+        {''.join(proj_boxes)}
+      </div>
+    </section>
+
+    <section class="card" id="publicacoes">
+      <h2>Publicações e Trabalhos</h2>
+      <p class="note">Produções acadêmicas em ordem cronológica com navegação direta para autores e coautores.</p>
+      <ol class="pub-list">
+        {''.join(pub_items_html)}
+      </ol>
+    </section>
+
+    <section class="card semantic-only" id="secao-semantica">
+      <p class="eyebrow">Modo Web Semântica &amp; Linked Open Data</p>
+      <h2>Artefatos Semânticos e Perguntas de Competência (SPARQL)</h2>
       <p class="note">
-        Total no grafo unificado validado com <code>rdflib</code>: <strong>{triples_count} triplas RDF</strong> ·
-        Licença: <a href="{esc(proj['licenca'])}" target="_blank" rel="noopener noreferrer">{esc(proj['licenca_nome'])}</a> ·
-        Atualizado em {esc(proj['data_atualizacao'])}.
+        Esta seção técnica exibe os artefatos publicados em OWL 2, SKOS e RDF/Turtle ({triples_count} triplas no grafo unificado) e os resultados reais das 6 consultas SPARQL executadas pelo pipeline <code>codigo-fonte/build.py</code>.
       </p>
       <p>
         <a class="btn-outline" href="documentacao.html">Ver Diagrama &amp; Documentação</a>
         <a class="btn-outline" href="artefatos.html">Inspecionar Ontologia, RDF &amp; SPARQL</a>
+        <a class="btn-outline" href="ontologia/dados.ttl">Baixar dados.ttl</a>
+        <a class="btn-outline" href="ontologia/ontologia.owl">Baixar ontologia.owl</a>
       </p>
-    </section>
-
-    <section class="card">
-      <h2>Perfis de Docentes</h2>
-      <div class="grid-cards">
-        {''.join(docentes_cards)}
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Perfis de Discentes</h2>
-      <div class="grid-cards">
-        {''.join(discentes_cards)}
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Artefatos Semânticos e Linked Open Data</h2>
-      <ul class="clean-list">
-        <li><strong>Visualizador de Artefatos (Código Formatado):</strong> <a href="artefatos.html"><code>artefatos.html</code></a> · <a href="documentacao.html"><code>documentacao.html</code></a></li>
-        <li><strong>Ontologia de Aplicação (OWL 2):</strong> <a href="ontologia/ontologia.ttl"><code>ontologia/ontologia.ttl</code> (Turtle)</a> · <a href="ontologia/ontologia.owl"><code>ontologia/ontologia.owl</code> (RDF/XML)</a></li>
-        <li><strong>Taxonomia Facetada e Vocabulário Controlado (SKOS):</strong> <a href="ontologia/taxonomia_pessoas.ttl"><code>ontologia/taxonomia_pessoas.ttl</code></a></li>
-        <li><strong>Grafo de Dados e Perfis (RDF / Turtle):</strong> <a href="ontologia/dados.ttl"><code>ontologia/dados.ttl</code></a></li>
-        <li><strong>Consultas SPARQL (Perguntas de Competência 01 a 06):</strong> <a href="artefatos.html#consultas-sparql">Ver queries e resultados</a> · <a href="{REPO_GITHUB_BASE}/consultas/resultados/resultados_sparql.md" target="_blank" rel="noopener noreferrer">Markdown no GitHub ↗</a></li>
-        <li><strong>Links Externos LOD:</strong> UFRRJ (<a href="http://www.wikidata.org/entity/Q7834196" target="_blank" rel="noopener noreferrer">Wikidata Q7834196</a>, <a href="http://dbpedia.org/resource/Federal_Rural_University_of_Rio_de_Janeiro" target="_blank" rel="noopener noreferrer">DBpedia</a>), áreas de conhecimento via <code>skos:exactMatch</code> e ORCID/Lattes.</li>
+      <ul class="clean-list" style="margin-bottom:1rem;">
+        <li><strong>Fonte estruturada:</strong> <code>codigo-fonte/dados_perfis.json</code> gera simultaneamente HTML, JSON-LD embutido e <code>ontologia/dados.ttl</code>.</li>
+        <li><strong>Links Externos LOD:</strong> UFRRJ (<a href="http://www.wikidata.org/entity/Q7834196" target="_blank" rel="noopener noreferrer">Wikidata Q7834196</a>, <a href="http://dbpedia.org/resource/Federal_Rural_University_of_Rio_de_Janeiro" target="_blank" rel="noopener noreferrer">DBpedia</a>), áreas via <code>skos:exactMatch</code> e ORCID/Lattes via <code>rdfs:seeAlso</code>.</li>
       </ul>
-    </section>
-
-    <section class="card">
-      <h2>Perguntas de Competência Executadas via SPARQL</h2>
-      <p class="note">Resultados gerados em tempo de build pelo script <code>codigo-fonte/build.py</code> diretamente sobre os arquivos OWL/RDF do repositório.</p>
       {''.join(sparql_blocks)}
     </section>
   </main>
 
   <footer class="site-footer">
-    Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ.
+    <span>Departamento de Computação / ICEx / UFRRJ · Licença: <a href="{esc(proj['licenca'])}" target="_blank" rel="noopener noreferrer">{esc(proj['licenca_nome'])}</a> · Atualizado em {esc(proj['data_atualizacao'])}.</span>
+    <button type="button" class="btn-outline" data-enable-semantic="secao-semantica">Ativar Modo Web Semântica</button>
   </footer>
 </body>
 </html>
@@ -1174,7 +1490,8 @@ def main() -> int:
         print(f"[OK] Validado {path.relative_to(ROOT_DIR)}: {len(g_part)} triplas")
         combined_graph += g_part
 
-    print(f"[OK] Grafo unificado total: {len(combined_graph)} triplas")
+    triples_count = len(combined_graph)
+    print(f"[OK] Grafo unificado total: {triples_count} triplas")
 
     # 4. Executar as 6 consultas SPARQL
     sparql_results = run_sparql_queries(combined_graph)
@@ -1185,25 +1502,25 @@ def main() -> int:
             print(f"[ERRO] Consulta {item['arquivo']} retornou 0 resultados!", file=sys.stderr)
             return 1
 
-    # 5. Gravar resultados_sparql.md e index.html
+    # 5. Gravar resultados_sparql.md e páginas HTML principais
     RESULTADOS_MD_PATH.parent.mkdir(parents=True, exist_ok=True)
     RESULTADOS_MD_PATH.write_text(generate_resultados_md(sparql_results, proj), encoding="utf-8")
     print(f"[OK] Gerado {RESULTADOS_MD_PATH.relative_to(ROOT_DIR)}")
 
     INDEX_HTML_PATH.write_text(
-        render_index_html(data, sparql_results, len(combined_graph)),
+        render_index_html(data, sparql_results, triples_count, lookup),
         encoding="utf-8",
     )
     print(f"[OK] Gerado {INDEX_HTML_PATH.relative_to(ROOT_DIR)}")
 
     DOCUMENTACAO_HTML_PATH.write_text(
-        render_documentacao_html(data),
+        render_documentacao_html(data, triples_count),
         encoding="utf-8",
     )
     print(f"[OK] Gerado {DOCUMENTACAO_HTML_PATH.relative_to(ROOT_DIR)}")
 
     ARTEFATOS_HTML_PATH.write_text(
-        render_artefatos_html(data, sparql_results),
+        render_artefatos_html(data, sparql_results, triples_count),
         encoding="utf-8",
     )
     print(f"[OK] Gerado {ARTEFATOS_HTML_PATH.relative_to(ROOT_DIR)}")

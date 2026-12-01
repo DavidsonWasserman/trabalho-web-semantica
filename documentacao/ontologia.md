@@ -1,6 +1,6 @@
 # Documentação da Ontologia de Aplicação (`acad:`)
 
-- **Arquivo:** `ontologia/ontologia.owl` (serializada em sintaxe **Turtle**)
+- **Arquivos:** `ontologia/ontologia.ttl` (fonte em sintaxe **Turtle**) e `ontologia/ontologia.owl` (serialização **RDF/XML** gerada automaticamente para publicação)
 - **Namespace:** `https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/ontologia.owl#`
 - **Prefixo:** `acad:`
 - **Compatibilidade:** OWL 2 DL — validada com `rdflib` e estruturada para abertura direta no **Protégé** com o raciocinador **HermiT**.
@@ -9,7 +9,7 @@
 
 ## 1. Visão Geral e Diagrama
 
-O diagrama completo encontra-se em `documentacao/diagrama.svg` (fonte Mermaid em `documentacao/diagrama.mmd`). A estrutura central separa:
+O diagrama completo encontra-se em `documentacao/diagrama.svg` e `documentacao/diagrama.png` (fonte Mermaid em `documentacao/diagrama.mmd`). A estrutura central separa:
 1. **Agentes:** `Pessoa`, especializada em `Docente` e `Discente` (`DiscenteGraduacao`, `DiscentePosGraduacao`);
 2. **Estrutura Organizacional:** `OrganizacaoAcademica` (`InstituicaoEnsino`, `UnidadeAcademica`, `Departamento`, `GrupoPesquisa`) e `Curso`;
 3. **Produção e Atividades:** `AreaConhecimento`, `Disciplina`, `ProjetoPesquisa`, `Publicacao`, `FormacaoAcademica` e `RedeAcademica`.

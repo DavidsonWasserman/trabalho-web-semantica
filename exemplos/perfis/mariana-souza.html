@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Perfil acadêmico semântico de Mariana Costa Souza — UFRRJ.">
-  <title>Mariana Costa Souza | UFRRJ</title>
+  <meta name="description" content="Perfil acadêmico de Mariana Costa Souza — UFRRJ.">
+  <title>Mariana Costa Souza | Portal de Perfis Acadêmicos — UFRRJ</title>
   <link rel="stylesheet" href="../../estilos.css">
   <link rel="alternate" type="text/turtle" href="../../ontologia/dados.ttl" title="Dados RDF (Turtle)">
+  <script src="../../portal.js" defer></script>
   <script type="application/ld+json">
 {
   "@context": {
@@ -86,20 +87,69 @@
 }
   </script>
 </head>
-<body>
+<body data-default-semantic="false">
+  <a href="#conteudo-principal" class="skip-link visually-hidden">Ir para o conteúdo principal</a>
   <header class="site-header">
     <div class="header-inner">
-      <a href="../../index.html" class="site-title">Universidade Federal Rural do Rio de Janeiro (UFRRJ)</a>
-      <p class="site-subtitle">Diretório Semântico de Perfis Acadêmicos · Instituto de Ciências Exatas (ICEx)</p>
-      <nav class="top-nav" aria-label="Navegação entre perfis">
-        <a href="../../index.html">← Diretório de Perfis</a> <a href="ana-silva.html">Profa. Silva</a> <a href="carlos-mendes.html">Prof. Mendes</a> <a href="joao-pereira.html">João Pereira</a> <a href="mariana-souza.html">Mariana Souza (atual)</a> <a href="../../documentacao.html">Documentação &amp; Diagrama</a> <a href="../../artefatos.html">Ontologia, RDF &amp; SPARQL</a>
-      </nav>
+      <div class="header-bar">
+        <div class="brand-block">
+          <a href="../../index.html" class="site-title">Portal de Perfis Acadêmicos — UFRRJ</a>
+          <p class="site-subtitle">Universidade Federal Rural do Rio de Janeiro · Instituto de Ciências Exatas (ICEx)</p>
+        </div>
+        <div class="header-controls">
+          <nav class="op-nav" aria-label="Navegação do portal">
+            <ul>
+              <li><a href="../../index.html">Pessoas</a></li>
+          <li><a href="../../index.html?tipo=docente">Docentes</a></li>
+          <li><a href="../../index.html?tipo=discente">Discentes</a></li>
+          <li><a href="../../index.html#projetos">Projetos &amp; Grupos</a></li>
+          <li><a href="../../index.html#publicacoes">Publicações</a></li>
+            </ul>
+          </nav>
+          <button
+            id="toggle-semantic-btn"
+            class="semantic-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-pressed="false"
+            aria-controls="semantic-toolbar"
+          >
+            <span class="semantic-dot" aria-hidden="true"></span>
+            <span class="semantic-label">Modo Web Semântica</span>
+          </button>
+        </div>
+      </div>
     </div>
+    <nav id="semantic-toolbar" class="semantic-toolbar" aria-label="Ferramentas de Web Semântica e Linked Open Data" hidden>
+      <div class="semantic-toolbar-inner">
+        <ul class="semantic-toolbar-links">
+          <li><a href="../../documentacao.html">Documentação &amp; Diagrama</a></li>
+          <li><a href="../../artefatos.html">Ontologia, RDF &amp; SPARQL</a></li>
+          <li><a href="../../ontologia/dados.ttl">Dados RDF (.ttl)</a></li>
+          <li><a href="../../ontologia/ontologia.ttl">Ontologia (.ttl)</a></li>
+          <li><a href="../../ontologia/ontologia.owl">Ontologia (.owl)</a></li>
+        </ul>
+        <span class="semantic-meta-badge">Camada LOD · OWL 2 + W3C SKOS + JSON-LD</span>
+      </div>
+    </nav>
   </header>
 
-  <main>
+  <main id="conteudo-principal" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Caminho de navegação">
+      <a href="../../index.html">Portal</a>
+      <span aria-hidden="true">/</span>
+      <a href="../../index.html?tipo=discente">Discentes</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Mariana Costa Souza</span>
+    </nav>
+
+    <nav class="quick-switcher" aria-label="Acesso rápido a perfis">
+      <span class="quick-switcher-label">Perfis relacionados:</span>
+      <a href="ana-silva.html">Profa. Silva</a><a href="carlos-mendes.html">Prof. Mendes</a><a href="joao-pereira.html">João Pereira</a><a href="mariana-souza.html" aria-current="page">Mariana Souza</a>
+    </nav>
+
     <section class="profile-heading" aria-labelledby="nome">
-      <img class="profile-photo" src="../../foto-exemplo.svg" alt="Avatar ilustrativo de Mariana Costa Souza">
+      <img class="profile-photo" src="../../foto-exemplo.svg" alt="Avatar ilustrativo de Mariana Costa Souza" width="140" height="140">
       <div>
         <p class="eyebrow">Perfil de discente</p>
         <h1 id="nome">Mariana Costa Souza</h1>
@@ -125,11 +175,12 @@
         <section class="card">
           <h2>Áreas de interesse</h2>
           <ul class="tag-list">
-            <li><a href="http://www.wikidata.org/entity/Q54837" target="_blank" rel="noopener noreferrer" title="Recurso ligado na Wikidata (skos:exactMatch)">Web Semântica ↗</a></li>
-<li><a href="http://www.wikidata.org/entity/Q18692990" target="_blank" rel="noopener noreferrer" title="Recurso ligado na Wikidata (skos:exactMatch)">Linked Open Data ↗</a></li>
-<li><a href="http://www.wikidata.org/entity/Q11660" target="_blank" rel="noopener noreferrer" title="Recurso ligado na Wikidata (skos:exactMatch)">Inteligência Artificial ↗</a></li>
+            <li class="area-pill-group"><a class="area-main-link" href="../../index.html?area=AreaWebSemantica">Web Semântica</a><a class="area-ext-link" href="http://www.wikidata.org/entity/Q54837" target="_blank" rel="noopener noreferrer" aria-label="Web Semântica na Wikidata (abre em nova aba)">↗</a></li>
+<li class="area-pill-group"><a class="area-main-link" href="../../index.html?area=AreaLinkedOpenData">Linked Open Data</a><a class="area-ext-link" href="http://www.wikidata.org/entity/Q18692990" target="_blank" rel="noopener noreferrer" aria-label="Linked Open Data na Wikidata (abre em nova aba)">↗</a></li>
+<li class="area-pill-group"><a class="area-main-link" href="../../index.html?area=AreaInteligenciaArtificial">Inteligência Artificial</a><a class="area-ext-link" href="http://www.wikidata.org/entity/Q11660" target="_blank" rel="noopener noreferrer" aria-label="Inteligência Artificial na Wikidata (abre em nova aba)">↗</a></li>
           </ul>
-          <p class="note">Links marcados com ↗ apontam para conceitos equivalentes na Wikidata (<code>skos:exactMatch</code>).</p>
+          <p class="note">Clique no nome da área para filtrar outros perfis com interesse em comum ou em ↗ para abrir o conceito na Wikidata.</p>
+          <p class="note semantic-only">Equivalência conceitual LOD declarada via <code>skos:exactMatch</code>.</p>
         </section>
 
         
@@ -137,9 +188,9 @@
         <section class="card">
           <h2>Projetos, grupos e atividades</h2>
           <ul class="clean-list">
-            <li><strong>Projeto Exemplo de Dados Abertos</strong> — Integração e publicação de dados acadêmicos em Linked Open Data e ontologias OWL.</li>
-<li><strong>Grafos de Conhecimento e IA Explicável no Ensino Superior</strong> — Aplicação de ontologias e modelos de linguagem para consulta e recomendação acadêmica.</li>
-<li><strong>Grupo de Pesquisa em Sistemas Inteligentes</strong> — Discente bolsista de iniciação científica.</li>
+            <li><strong>Projeto Exemplo de Dados Abertos</strong> — Integração e publicação de dados acadêmicos em Linked Open Data e ontologias OWL.<br><small>Participantes relacionados: <a href="ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>, <a href="carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>, <a href="joao-pereira.html">João Exemplo Pereira</a></small></li>
+<li><strong>Grafos de Conhecimento e IA Explicável no Ensino Superior</strong> — Aplicação de ontologias e modelos de linguagem para consulta e recomendação acadêmica.<br><small>Participantes relacionados: <a href="carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a></small></li>
+<li><strong>Grupo de Pesquisa em Sistemas Inteligentes</strong> — Discente bolsista de iniciação científica.<br><small>Outros membros: <a href="ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>, <a href="carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a></small></li>
 <li>Bolsista de Iniciação Científica (PIBIC/CNPq) em Grafos de Conhecimento e Web Semântica.</li>
           </ul>
         </section>
@@ -156,14 +207,30 @@
         <section class="card">
           <h2>Vínculo institucional</h2>
           <dl class="contact-list">
-            <div><dt>Instituição</dt><dd><a href="http://www.wikidata.org/entity/Q7834196" target="_blank" rel="noopener noreferrer">UFRRJ — Universidade Federal Rural do Rio de Janeiro</a></dd></div>
+            <div><dt>Instituição</dt><dd><a href="https://portal.ufrrj.br/" target="_blank" rel="noopener noreferrer">UFRRJ — Universidade Federal Rural do Rio de Janeiro</a></dd></div>
             <div><dt>Unidade</dt><dd>Instituto de Ciências Exatas (ICEx)</dd></div>
-            <div><dt>Curso</dt><dd>Bacharelado em Ciência da Computação</dd></div>
+            <div><dt>Curso</dt><dd><a href="../../index.html?vinculo=CursoCienciaComputacao">Bacharelado em Ciência da Computação</a></dd></div>
             <div><dt>E-mail</dt><dd><a href="mailto:mariana.souza@example.ufrrj.br">mariana.souza@example.ufrrj.br</a></dd></div>
           </dl>
         </section>
 
         <section class="card">
+          <h2>Página pessoal</h2>
+          <p><a href="https://davidsonwasserman.github.io/trabalho-web-semantica/exemplos/perfis/mariana-souza.html" target="_blank" rel="noopener noreferrer">Acesse a página pessoal</a></p>
+          <p class="note">URL institucional canônica deste perfil acadêmico.</p>
+        </section>
+
+        <section class="card">
+          <h2>Redes e perfis acadêmicos</h2>
+          <ul class="social-links">
+            <li><a href="https://www.linkedin.com/" rel="me" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+<li><a href="https://orcid.org/0009-0004-7788-9900" rel="me" target="_blank" rel="noopener noreferrer">ORCID</a></li>
+<li><a href="http://lattes.cnpq.br/5566778899001122" rel="me" target="_blank" rel="noopener noreferrer">Currículo Lattes</a></li>
+          </ul>
+          <p class="note semantic-only">Identificadores acadêmicos conectados via <code>rdfs:seeAlso</code> e <code>schema:sameAs</code>.</p>
+        </section>
+
+        <section class="card semantic-only" id="metadados-lod">
           <h2>Metadados Semânticos &amp; LOD</h2>
           <p class="note">URI do recurso no grafo RDF:</p>
           <p class="lod-uri">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DiscenteMarianaSouza</p>
@@ -176,26 +243,96 @@
           </ul>
           <p class="note" style="margin-top:.75rem;">
             <a href="../../ontologia/dados.ttl">Baixar dados.ttl</a> ·
-            <a href="../../ontologia/ontologia.ttl">Ontologia (Turtle)</a> ·
-            <a href="../../ontologia/ontologia.owl">Ontologia (RDF/XML)</a>
+            <a href="../../ontologia/ontologia.ttl">Ontologia (.ttl)</a> ·
+            <a href="../../ontologia/ontologia.owl">Ontologia (.owl)</a>
           </p>
-        </section>
-
-        <section class="card">
-          <h2>Redes e perfis acadêmicos</h2>
-          <ul class="social-links">
-            <li><a href="https://www.linkedin.com/" rel="me" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-<li><a href="https://orcid.org/0009-0004-7788-9900" rel="me" target="_blank" rel="noopener noreferrer">ORCID</a></li>
-<li><a href="http://lattes.cnpq.br/5566778899001122" rel="me" target="_blank" rel="noopener noreferrer">Currículo Lattes</a></li>
-          </ul>
-          <p class="note">Identificadores acadêmicos conectados via <code>rdfs:seeAlso</code> e <code>schema:sameAs</code>.</p>
+          <details class="jsonld-details">
+            <summary>Ver JSON-LD embutido nesta página</summary>
+            <pre class="code-box">{
+  &quot;@context&quot;: {
+    &quot;@vocab&quot;: &quot;https://schema.org/&quot;,
+    &quot;acad&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/ontologia.owl#&quot;,
+    &quot;pes&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/taxonomia_pessoas.ttl#&quot;,
+    &quot;recurso&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#&quot;
+  },
+  &quot;@id&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DiscenteMarianaSouza&quot;,
+  &quot;@type&quot;: [
+    &quot;Person&quot;,
+    &quot;acad:Discente&quot;
+  ],
+  &quot;name&quot;: &quot;Mariana Costa Souza&quot;,
+  &quot;jobTitle&quot;: &quot;Discente de Ciência da Computação&quot;,
+  &quot;email&quot;: &quot;mailto:mariana.souza@example.ufrrj.br&quot;,
+  &quot;url&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/exemplos/perfis/mariana-souza.html&quot;,
+  &quot;description&quot;: &quot;Sou graduanda em Ciência da Computação na UFRRJ e bolsista de Iniciação Científica (PIBIC/CNPq) junto ao Grupo de Pesquisa em Sistemas Inteligentes. Meu foco atual envolve ontologias OWL, consultas federadas SPARQL sobre bases de Linked Open Data (Wikidata/DBpedia) e métodos híbridos combinando grafos de conhecimento e inteligência artificial.&quot;,
+  &quot;sameAs&quot;: [
+    &quot;https://orcid.org/0009-0004-7788-9900&quot;,
+    &quot;http://lattes.cnpq.br/5566778899001122&quot;
+  ],
+  &quot;affiliation&quot;: {
+    &quot;@id&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#UFRRJ&quot;,
+    &quot;@type&quot;: &quot;CollegeOrUniversity&quot;,
+    &quot;name&quot;: &quot;Universidade Federal Rural do Rio de Janeiro&quot;,
+    &quot;alternateName&quot;: &quot;UFRRJ&quot;,
+    &quot;sameAs&quot;: [
+      &quot;http://www.wikidata.org/entity/Q7834196&quot;,
+      &quot;http://dbpedia.org/resource/Federal_Rural_University_of_Rio_de_Janeiro&quot;
+    ]
+  },
+  &quot;memberOf&quot;: {
+    &quot;@id&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#ICEx&quot;,
+    &quot;@type&quot;: &quot;Organization&quot;,
+    &quot;name&quot;: &quot;Instituto de Ciências Exatas&quot;
+  },
+  &quot;knowsAbout&quot;: [
+    {
+      &quot;@id&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#AreaWebSemantica&quot;,
+      &quot;@type&quot;: &quot;DefinedTerm&quot;,
+      &quot;name&quot;: &quot;Web Semântica&quot;,
+      &quot;sameAs&quot;: [
+        &quot;http://www.wikidata.org/entity/Q54837&quot;,
+        &quot;http://dbpedia.org/resource/Semantic_Web&quot;
+      ]
+    },
+    {
+      &quot;@id&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#AreaLinkedOpenData&quot;,
+      &quot;@type&quot;: &quot;DefinedTerm&quot;,
+      &quot;name&quot;: &quot;Linked Open Data&quot;,
+      &quot;sameAs&quot;: [
+        &quot;http://www.wikidata.org/entity/Q18692990&quot;,
+        &quot;http://dbpedia.org/resource/Linked_data&quot;
+      ]
+    },
+    {
+      &quot;@id&quot;: &quot;https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#AreaInteligenciaArtificial&quot;,
+      &quot;@type&quot;: &quot;DefinedTerm&quot;,
+      &quot;name&quot;: &quot;Inteligência Artificial&quot;,
+      &quot;sameAs&quot;: [
+        &quot;http://www.wikidata.org/entity/Q11660&quot;,
+        &quot;http://dbpedia.org/resource/Artificial_intelligence&quot;
+      ]
+    }
+  ],
+  &quot;additionalType&quot;: [
+    &quot;pes:Discente&quot;,
+    &quot;pes:Graduando&quot;,
+    &quot;pes:Pesquisador&quot;,
+    &quot;pes:Bolsista&quot;
+  ],
+  &quot;hasCredential&quot;: {
+    &quot;@type&quot;: &quot;EducationalOccupationalCredential&quot;,
+    &quot;name&quot;: &quot;Bacharelado em Ciência da Computação&quot;
+  }
+}</pre>
+          </details>
         </section>
       </aside>
     </div>
   </main>
 
   <footer class="site-footer">
-    Perfil gerado automaticamente a partir de <code>codigo-fonte/dados_perfis.json</code> e alinhado à ontologia OWL/RDF do projeto · Licença: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)</a> · Atualizado em 2026-11-15.
+    <span>UFRRJ · Instituto de Ciências Exatas (ICEx) · Licença: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Atualizado em 2026-11-30.</span>
+    <button type="button" class="btn-outline" data-enable-semantic="metadados-lod">Inspecionar metadados LOD desta página</button>
   </footer>
 </body>
 </html>

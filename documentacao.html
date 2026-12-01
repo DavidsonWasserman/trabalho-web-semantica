@@ -3,31 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Documentação da Ontologia, Vocabulários e Decisões de Modelagem — Diretório Semântico de Perfis Acadêmicos — UFRRJ.">
-  <title>Documentação &amp; Diagrama | Diretório Semântico de Perfis Acadêmicos — UFRRJ</title>
+  <meta name="description" content="Documentação da Ontologia, Vocabulários e Decisões de Modelagem — Portal de Perfis Acadêmicos — UFRRJ.">
+  <title>Documentação &amp; Diagrama | Portal de Perfis Acadêmicos — UFRRJ</title>
   <link rel="stylesheet" href="estilos.css">
+  <script src="portal.js" defer></script>
 </head>
-<body>
+<body data-default-semantic="true">
+  <a href="#conteudo-principal" class="skip-link visually-hidden">Ir para o conteúdo principal</a>
   <header class="site-header">
     <div class="header-inner">
-      <a href="index.html" class="site-title">Diretório Semântico de Perfis Acadêmicos — UFRRJ</a>
-      <p class="site-subtitle">Universidade Federal Rural do Rio de Janeiro · Instituto de Ciências Exatas (ICEx)</p>
-      <nav class="top-nav" aria-label="Navegação principal">
-        <a href="index.html">Diretório de Perfis</a> <a href="documentacao.html">Documentação &amp; Diagrama (atual)</a> <a href="artefatos.html">Ontologia, RDF &amp; SPARQL</a>
-        <a href="ontologia/dados.ttl">Dados RDF (bruto)</a>
-        <a href="ontologia/ontologia.ttl">Ontologia (bruto)</a>
-      </nav>
+      <div class="header-bar">
+        <div class="brand-block">
+          <a href="index.html" class="site-title">Portal de Perfis Acadêmicos — UFRRJ</a>
+          <p class="site-subtitle">Universidade Federal Rural do Rio de Janeiro · Instituto de Ciências Exatas (ICEx)</p>
+        </div>
+        <div class="header-controls">
+          <nav class="op-nav" aria-label="Navegação do portal">
+            <ul>
+              <li><a href="index.html">Pessoas</a></li>
+          <li><a href="index.html?tipo=docente">Docentes</a></li>
+          <li><a href="index.html?tipo=discente">Discentes</a></li>
+          <li><a href="index.html#projetos">Projetos &amp; Grupos</a></li>
+          <li><a href="index.html#publicacoes">Publicações</a></li>
+            </ul>
+          </nav>
+          <button
+            id="toggle-semantic-btn"
+            class="semantic-toggle-btn"
+            type="button"
+            aria-expanded="true"
+            aria-pressed="true"
+            aria-controls="semantic-toolbar"
+          >
+            <span class="semantic-dot" aria-hidden="true"></span>
+            <span class="semantic-label">Modo Web Semântica: Ativo</span>
+          </button>
+        </div>
+      </div>
     </div>
+    <nav id="semantic-toolbar" class="semantic-toolbar" aria-label="Ferramentas de Web Semântica e Linked Open Data">
+      <div class="semantic-toolbar-inner">
+        <ul class="semantic-toolbar-links">
+          <li><a href="documentacao.html" aria-current="page">Documentação &amp; Diagrama</a></li>
+          <li><a href="artefatos.html">Ontologia, RDF &amp; SPARQL</a></li>
+          <li><a href="ontologia/dados.ttl">Dados RDF (.ttl)</a></li>
+          <li><a href="ontologia/ontologia.ttl">Ontologia (.ttl)</a></li>
+          <li><a href="ontologia/ontologia.owl">Ontologia (.owl)</a></li>
+        </ul>
+        <span class="semantic-meta-badge">Grafo validado: <strong>1013 triplas</strong> · OWL 2 + SKOS</span>
+      </div>
+    </nav>
   </header>
 
-  <main>
+  <main id="conteudo-principal" tabindex="-1">
     <section class="card">
       <p class="eyebrow">Documentação Técnica e Modelagem Semântica</p>
       <h1>Diagrama, Ontologia e Vocabulários</h1>
       <p>
-        Esta página reúne de forma visual a arquitetura semântica do portal. Os arquivos originais em Markdown também estão disponíveis no repositório GitHub para consulta detalhada.
+        Esta página reúne a arquitetura semântica que sustenta o portal. Os arquivos completos em Markdown estão disponíveis no repositório GitHub para consulta detalhada.
       </p>
       <p>
+        <a class="btn-outline" href="index.html">← Voltar ao Portal Operacional</a>
         <a class="btn-outline" href="https://github.com/DavidsonWasserman/trabalho-web-semantica/blob/main/proposta/descricao.md" target="_blank" rel="noopener noreferrer">Proposta (descricao.md) ↗</a>
         <a class="btn-outline" href="https://github.com/DavidsonWasserman/trabalho-web-semantica/blob/main/proposta/decisoes-modelagem.md" target="_blank" rel="noopener noreferrer">Decisões e IA (decisoes-modelagem.md) ↗</a>
         <a class="btn-outline" href="https://github.com/DavidsonWasserman/trabalho-web-semantica/blob/main/documentacao/dicionario-dados.md" target="_blank" rel="noopener noreferrer">Dicionário de Dados ↗</a>
@@ -39,8 +75,12 @@
     <section class="card">
       <h2>1. Diagrama Conceitual e da Ontologia (<code>acad:</code>)</h2>
       <p class="note">Triângulos vazados indicam herança (<code>rdfs:subClassOf</code>); setas sólidas indicam propriedades de objeto (<code>owl:ObjectProperty</code>).</p>
+      <p>
+        <a class="btn-outline" href="documentacao/diagrama.svg">Abrir diagrama SVG</a>
+        <a class="btn-outline" href="documentacao/diagrama.png">Abrir diagrama PNG</a>
+      </p>
       <div class="diagram-wrap">
-        <img src="documentacao/diagrama.svg" alt="Diagrama da Ontologia de Perfis Acadêmicos (acad:)">
+        <img src="documentacao/diagrama.svg" alt="Diagrama da Ontologia de Perfis Acadêmicos (acad:)" width="1180" height="780">
       </div>
     </section>
 
@@ -49,7 +89,7 @@
       <div style="overflow-x:auto;">
         <table class="data-table">
           <thead>
-            <tr><th>Vocabulário</th><th>Prefixo</th><th>Uso e Alinhamento no Projeto</th></tr>
+            <tr><th scope="col">Vocabulário</th><th scope="col">Prefixo</th><th scope="col">Uso e Alinhamento no Projeto</th></tr>
           </thead>
           <tbody>
             <tr><td><strong>FOAF</strong></td><td><code>foaf:</code></td><td>Base de agentes, organizações e projetos (<code>acad:Pessoa ⊑ foaf:Person</code>, <code>acad:nome ⊑ foaf:name</code>, <code>foaf:mbox</code>).</td></tr>
@@ -79,7 +119,7 @@
       <div style="overflow-x:auto;">
         <table class="data-table">
           <thead>
-            <tr><th>Classe / Propriedade</th><th>Domínio → Alcance / Restrição</th><th>Descrição</th></tr>
+            <tr><th scope="col">Classe / Propriedade</th><th scope="col">Domínio → Alcance / Restrição</th><th scope="col">Descrição</th></tr>
           </thead>
           <tbody>
             <tr><td><code>acad:Docente</code></td><td><code>lotadoEm min 1 Departamento</code></td><td>Professor/pesquisador vinculado a departamento acadêmico.</td></tr>
@@ -96,7 +136,8 @@
   </main>
 
   <footer class="site-footer">
-    Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ · Atualizado em 2026-11-15.
+    <span>Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ · Atualizado em 2026-11-30.</span>
+    <a class="btn-outline" href="index.html">← Voltar ao Portal Operacional</a>
   </footer>
 </body>
 </html>

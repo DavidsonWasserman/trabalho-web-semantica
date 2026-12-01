@@ -3,132 +3,371 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Diretório Semântico de Perfis Acadêmicos — UFRRJ — Trabalho de Web Semântica e Linked Open Data (UFRRJ).">
-  <title>Diretório Semântico de Perfis Acadêmicos — UFRRJ</title>
+  <meta name="description" content="Portal de Perfis Acadêmicos — UFRRJ — Consulte docentes, discentes, áreas de pesquisa, projetos e publicações do ICEx/UFRRJ.">
+  <title>Portal de Perfis Acadêmicos — UFRRJ</title>
   <link rel="stylesheet" href="estilos.css">
   <link rel="alternate" type="text/turtle" href="ontologia/dados.ttl" title="Dados RDF (Turtle)">
+  <script src="portal.js" defer></script>
 </head>
-<body>
+<body data-default-semantic="false">
+  <a href="#conteudo-principal" class="skip-link visually-hidden">Ir para o conteúdo principal</a>
   <header class="site-header">
     <div class="header-inner">
-      <a href="index.html" class="site-title">Diretório Semântico de Perfis Acadêmicos — UFRRJ</a>
-      <p class="site-subtitle">Universidade Federal Rural do Rio de Janeiro · Instituto de Ciências Exatas (ICEx)</p>
-      <nav class="top-nav" aria-label="Navegação principal">
-        <a href="index.html">Diretório de Perfis (atual)</a> <a href="documentacao.html">Documentação &amp; Diagrama</a> <a href="artefatos.html">Ontologia, RDF &amp; SPARQL</a>
-        <a href="ontologia/dados.ttl">Dados RDF (bruto)</a>
-        <a href="ontologia/ontologia.ttl">Ontologia (bruto)</a>
-      </nav>
+      <div class="header-bar">
+        <div class="brand-block">
+          <a href="index.html" class="site-title">Portal de Perfis Acadêmicos — UFRRJ</a>
+          <p class="site-subtitle">Universidade Federal Rural do Rio de Janeiro · Instituto de Ciências Exatas (ICEx)</p>
+        </div>
+        <div class="header-controls">
+          <nav class="op-nav" aria-label="Navegação do portal">
+            <ul>
+              <li><a href="index.html" data-nav-filter="todos" aria-current="page">Pessoas</a></li>
+          <li><a href="#docentes" data-nav-filter="docente">Docentes</a></li>
+          <li><a href="#discentes" data-nav-filter="discente">Discentes</a></li>
+          <li><a href="#projetos">Projetos &amp; Grupos</a></li>
+          <li><a href="#publicacoes">Publicações</a></li>
+            </ul>
+          </nav>
+          <button
+            id="toggle-semantic-btn"
+            class="semantic-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-pressed="false"
+            aria-controls="semantic-toolbar"
+          >
+            <span class="semantic-dot" aria-hidden="true"></span>
+            <span class="semantic-label">Modo Web Semântica</span>
+          </button>
+        </div>
+      </div>
     </div>
+    <nav id="semantic-toolbar" class="semantic-toolbar" aria-label="Ferramentas de Web Semântica e Linked Open Data" hidden>
+      <div class="semantic-toolbar-inner">
+        <ul class="semantic-toolbar-links">
+          <li><a href="documentacao.html">Documentação &amp; Diagrama</a></li>
+          <li><a href="artefatos.html">Ontologia, RDF &amp; SPARQL</a></li>
+          <li><a href="ontologia/dados.ttl">Dados RDF (.ttl)</a></li>
+          <li><a href="ontologia/ontologia.ttl">Ontologia (.ttl)</a></li>
+          <li><a href="ontologia/ontologia.owl">Ontologia (.owl)</a></li>
+        </ul>
+        <span class="semantic-meta-badge">Grafo validado: <strong>1013 triplas</strong> · OWL 2 + SKOS</span>
+      </div>
+    </nav>
   </header>
 
-  <main>
-    <section class="card">
-      <p class="eyebrow">Web Semântica e Linked Open Data · UFRRJ</p>
-      <h1>Perfis Acadêmicos Conectados</h1>
-      <p>
-        Portal demonstrativo construído a partir de fonte de dados estruturada única (<code>codigo-fonte/dados_perfis.json</code>),
-        com ontologia própria em <strong>OWL 2</strong> (<code>acad:</code>), vocabulário controlado em <strong>W3C SKOS</strong> (<code>pes:</code>),
-        serialização <strong>RDF/Turtle</strong>, JSON-LD embutido nas páginas e ligações com <strong>Wikidata</strong>, <strong>DBpedia</strong>, <strong>ORCID</strong> e <strong>Lattes</strong>.
-      </p>
+  <main id="conteudo-principal" tabindex="-1">
+    <section class="card hero-portal">
+      <div>
+        <p class="eyebrow">Instituto de Ciências Exatas (ICEx) · UFRRJ</p>
+        <h1>Diretório de Perfis Acadêmicos</h1>
+        <p class="lead">
+          Consulte professores e estudantes, filtre por departamento, curso ou área de pesquisa e navegue diretamente pelos projetos em andamento e publicações em coautoria.
+        </p>
+      </div>
+      <div class="hero-stats" aria-label="Resumo do diretório">
+        <span class="stat-pill">2 Docentes</span>
+        <span class="stat-pill">2 Discentes</span>
+        <span class="stat-pill">2 Projetos</span>
+        <span class="stat-pill">4 Publicações</span>
+      </div>
+    </section>
+
+    <section class="card" id="perfis">
+      <div class="section-head">
+        <h2>Pessoas</h2>
+        <button type="button" id="limpar-filtros-topo" class="btn-outline" hidden>Limpar filtros</button>
+      </div>
+
+      <div class="filter-panel" role="search" aria-label="Filtrar perfis acadêmicos">
+        <div class="filter-grid">
+          <div class="field-group">
+            <label for="busca-perfis">Buscar por nome, disciplina, área ou projeto</label>
+            <input
+              id="busca-perfis"
+              class="search-input"
+              type="search"
+              placeholder="Ex.: Ana Silva, Web Semântica, Banco de Dados..."
+              autocomplete="off"
+            >
+          </div>
+          <div class="field-group">
+            <label for="filtro-vinculo">Departamento ou Curso</label>
+            <select id="filtro-vinculo" class="select-input">
+              <option value="">Todos os departamentos e cursos</option><option value="DeptoComputacao">Departamento de Computação</option><option value="CursoSistemasInformacao">Bacharelado em Sistemas de Informação</option><option value="CursoCienciaComputacao">Bacharelado em Ciência da Computação</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="chip-group" role="group" aria-label="Filtrar por vínculo">
+            <span class="chip-group-label">Vínculo:</span>
+            <button type="button" class="filter-chip" data-filter-tipo="todos" aria-pressed="true">Todos (4)</button>
+            <button type="button" class="filter-chip" data-filter-tipo="docente" aria-pressed="false">Docentes (2)</button>
+            <button type="button" class="filter-chip" data-filter-tipo="discente" aria-pressed="false">Discentes (2)</button>
+          </div>
+        </div>
+
+        <div class="areas-filter-bar" role="group" aria-label="Filtrar por área de conhecimento">
+          <span class="chip-group-label">Áreas:</span>
+          <button type="button" class="filter-chip" data-filter-area="AreaWebSemantica" aria-pressed="false">Web Semântica</button><button type="button" class="filter-chip" data-filter-area="AreaEngenhariaConhecimento" aria-pressed="false">Engenharia de Conhecimento</button><button type="button" class="filter-chip" data-filter-area="AreaDadosAbertos" aria-pressed="false">Dados Abertos</button><button type="button" class="filter-chip" data-filter-area="AreaLinkedOpenData" aria-pressed="false">Linked Open Data</button><button type="button" class="filter-chip" data-filter-area="AreaInteligenciaArtificial" aria-pressed="false">Inteligência Artificial</button><button type="button" class="filter-chip" data-filter-area="AreaDesenvolvimentoWeb" aria-pressed="false">Desenvolvimento Web</button><button type="button" class="filter-chip" data-filter-area="AreaBancoDeDados" aria-pressed="false">Banco de Dados</button>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <p class="results-count" id="contador-perfis" aria-live="polite">Exibindo todos os 4 perfis cadastrados.</p>
+        <p class="active-filter-badge" id="filtro-ativo-badge" hidden></p>
+      </div>
+
+      <div class="grid-cards" id="perfis-grid">
+        
+        <article
+          class="profile-card"
+          data-profile-card
+          data-tipo="docente"
+          data-vinculo="DeptoComputacao"
+          data-areas="AreaWebSemantica AreaEngenhariaConhecimento AreaDadosAbertos"
+          data-search="Profa. Dra. Ana Exemplo da Silva Professora Associada Departamento de Computação · Instituto de Ciências Exatas (UFRRJ) Departamento de Computação Web Semântica Engenharia de Conhecimento Dados Abertos Web Semântica Banco de Dados Engenharia de Software Projeto Exemplo de Dados Abertos"
+        >
+          <div>
+            <div class="card-head">
+              <img class="card-avatar" src="foto-exemplo.svg" alt="Avatar de Profa. Dra. Ana Exemplo da Silva" width="64" height="64">
+              <div>
+                <span class="badge-role">Docente</span>
+                <h3><a href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a></h3>
+                <p class="card-sub">Professora Associada</p>
+              </div>
+            </div>
+            <p class="card-meta">Departamento de Computação · Instituto de Ciências Exatas (UFRRJ) · <a href="mailto:ana.silva@example.ufrrj.br">ana.silva@example.ufrrj.br</a></p>
+            <ul class="mini-tags" aria-label="Áreas principais">
+              <li>Web Semântica</li>
+              <li>Engenharia de Conhecimento</li>
+              <li>Dados Abertos</li>
+            </ul>
+            <p class="lod-uri semantic-only">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DocenteAnaSilva</p>
+          </div>
+          <div class="card-footer-row">
+            <span class="card-counts">1 projeto(s) · 4 publicação(ões)</span>
+            <a class="btn" href="exemplos/perfis/ana-silva.html">Ver perfil completo</a>
+          </div>
+        </article>
+        <article
+          class="profile-card"
+          data-profile-card
+          data-tipo="docente"
+          data-vinculo="DeptoComputacao"
+          data-areas="AreaInteligenciaArtificial AreaBancoDeDados AreaDadosAbertos AreaLinkedOpenData"
+          data-search="Prof. Dr. Carlos Eduardo Mendes Professor Adjunto Departamento de Computação · Instituto de Ciências Exatas (UFRRJ) Departamento de Computação Inteligência Artificial Banco de Dados Dados Abertos Linked Open Data Banco de Dados Inteligência Artificial Projeto Exemplo de Dados Abertos Grafos de Conhecimento e IA Explicável no Ensino Superior"
+        >
+          <div>
+            <div class="card-head">
+              <img class="card-avatar" src="foto-exemplo.svg" alt="Avatar de Prof. Dr. Carlos Eduardo Mendes" width="64" height="64">
+              <div>
+                <span class="badge-role">Docente</span>
+                <h3><a href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a></h3>
+                <p class="card-sub">Professor Adjunto</p>
+              </div>
+            </div>
+            <p class="card-meta">Departamento de Computação · Instituto de Ciências Exatas (UFRRJ) · <a href="mailto:carlos.mendes@example.ufrrj.br">carlos.mendes@example.ufrrj.br</a></p>
+            <ul class="mini-tags" aria-label="Áreas principais">
+              <li>Inteligência Artificial</li>
+              <li>Banco de Dados</li>
+              <li>Dados Abertos</li>
+            </ul>
+            <p class="lod-uri semantic-only">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DocenteCarlosMendes</p>
+          </div>
+          <div class="card-footer-row">
+            <span class="card-counts">2 projeto(s) · 3 publicação(ões)</span>
+            <a class="btn" href="exemplos/perfis/carlos-mendes.html">Ver perfil completo</a>
+          </div>
+        </article>
+        <article
+          class="profile-card"
+          data-profile-card
+          data-tipo="discente"
+          data-vinculo="CursoSistemasInformacao"
+          data-areas="AreaDesenvolvimentoWeb AreaDadosAbertos AreaInteligenciaArtificial"
+          data-search="João Exemplo Pereira Discente de Sistemas de Informação Instituto de Ciências Exatas (UFRRJ) · Ingresso: 2024 Bacharelado em Sistemas de Informação Desenvolvimento Web Dados Abertos Inteligência Artificial Projeto Exemplo de Dados Abertos"
+        >
+          <div>
+            <div class="card-head">
+              <img class="card-avatar" src="foto-exemplo.svg" alt="Avatar de João Exemplo Pereira" width="64" height="64">
+              <div>
+                <span class="badge-role is-discente">Discente</span>
+                <h3><a href="exemplos/perfis/joao-pereira.html">João Exemplo Pereira</a></h3>
+                <p class="card-sub">Discente de Sistemas de Informação</p>
+              </div>
+            </div>
+            <p class="card-meta">Instituto de Ciências Exatas (UFRRJ) · Ingresso: 2024 · <a href="mailto:joao.pereira@example.ufrrj.br">joao.pereira@example.ufrrj.br</a></p>
+            <ul class="mini-tags" aria-label="Áreas principais">
+              <li>Desenvolvimento Web</li>
+              <li>Dados Abertos</li>
+              <li>Inteligência Artificial</li>
+            </ul>
+            <p class="lod-uri semantic-only">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DiscenteJoaoPereira</p>
+          </div>
+          <div class="card-footer-row">
+            <span class="card-counts">1 projeto(s) · 2 publicação(ões)</span>
+            <a class="btn" href="exemplos/perfis/joao-pereira.html">Ver perfil completo</a>
+          </div>
+        </article>
+        <article
+          class="profile-card"
+          data-profile-card
+          data-tipo="discente"
+          data-vinculo="CursoCienciaComputacao"
+          data-areas="AreaWebSemantica AreaLinkedOpenData AreaInteligenciaArtificial"
+          data-search="Mariana Costa Souza Discente de Ciência da Computação Instituto de Ciências Exatas (UFRRJ) · Ingresso: 2023 Bacharelado em Ciência da Computação Web Semântica Linked Open Data Inteligência Artificial Projeto Exemplo de Dados Abertos Grafos de Conhecimento e IA Explicável no Ensino Superior"
+        >
+          <div>
+            <div class="card-head">
+              <img class="card-avatar" src="foto-exemplo.svg" alt="Avatar de Mariana Costa Souza" width="64" height="64">
+              <div>
+                <span class="badge-role is-discente">Discente</span>
+                <h3><a href="exemplos/perfis/mariana-souza.html">Mariana Costa Souza</a></h3>
+                <p class="card-sub">Discente de Ciência da Computação</p>
+              </div>
+            </div>
+            <p class="card-meta">Instituto de Ciências Exatas (UFRRJ) · Ingresso: 2023 · <a href="mailto:mariana.souza@example.ufrrj.br">mariana.souza@example.ufrrj.br</a></p>
+            <ul class="mini-tags" aria-label="Áreas principais">
+              <li>Web Semântica</li>
+              <li>Linked Open Data</li>
+              <li>Inteligência Artificial</li>
+            </ul>
+            <p class="lod-uri semantic-only">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DiscenteMarianaSouza</p>
+          </div>
+          <div class="card-footer-row">
+            <span class="card-counts">2 projeto(s) · 1 publicação(ões)</span>
+            <a class="btn" href="exemplos/perfis/mariana-souza.html">Ver perfil completo</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" id="sem-resultados" hidden>
+        <p><strong>Nenhum perfil corresponde aos critérios selecionados.</strong></p>
+        <p class="note">Tente limpar os filtros ou buscar por outro termo (ex.: Web Semântica, Dados Abertos, IA).</p>
+        <button type="button" id="limpar-filtros" class="btn-outline">Limpar todos os filtros</button>
+      </div>
+    </section>
+
+    <section class="card" id="projetos">
+      <h2>Projetos e Grupos de Pesquisa</h2>
+      <p class="note">Selecione qualquer participante para abrir o perfil correspondente.</p>
+      <div class="two-col-grid">
+        
+        <article class="entity-box">
+          <p class="eyebrow">Projeto de Pesquisa</p>
+          <h3>Projeto Exemplo de Dados Abertos</h3>
+          <p>Integração e publicação de dados acadêmicos em Linked Open Data e ontologias OWL.</p>
+          <p class="note">Coordenação: <a href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a></p>
+          <div class="people-inline">
+            <span class="note">Equipe:</span>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+            <a class="person-pill" href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>
+            <a class="person-pill" href="exemplos/perfis/joao-pereira.html">João Exemplo Pereira</a>
+            <a class="person-pill" href="exemplos/perfis/mariana-souza.html">Mariana Costa Souza</a>
+          </div>
+        </article>
+        <article class="entity-box">
+          <p class="eyebrow">Projeto de Pesquisa</p>
+          <h3>Grafos de Conhecimento e IA Explicável no Ensino Superior</h3>
+          <p>Aplicação de ontologias e modelos de linguagem para consulta e recomendação acadêmica.</p>
+          <p class="note">Coordenação: <a href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a></p>
+          <div class="people-inline">
+            <span class="note">Equipe:</span>
+            <a class="person-pill" href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>
+            <a class="person-pill" href="exemplos/perfis/mariana-souza.html">Mariana Costa Souza</a>
+          </div>
+        </article>
+        <article class="entity-box">
+          <p class="eyebrow">Grupo de Pesquisa</p>
+          <h3>Grupo de Pesquisa em Sistemas Inteligentes</h3>
+          <p>Pesquisa em Web Semântica, Engenharia de Conhecimento e Inteligência Artificial.</p>
+          <div class="people-inline">
+            <span class="note">Integrantes:</span>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+            <a class="person-pill" href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>
+            <a class="person-pill" href="exemplos/perfis/mariana-souza.html">Mariana Costa Souza</a>
+          </div>
+        </article>
+        <article class="entity-box">
+          <p class="eyebrow">Grupo de Pesquisa</p>
+          <h3>Núcleo de Estudos em Dados Abertos e Engenharia Web</h3>
+          <p>Desenvolvimento de aplicações web semânticas e interoperabilidade de catálogos.</p>
+          <div class="people-inline">
+            <span class="note">Integrantes:</span>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+            <a class="person-pill" href="exemplos/perfis/joao-pereira.html">João Exemplo Pereira</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" id="publicacoes">
+      <h2>Publicações e Trabalhos</h2>
+      <p class="note">Produções acadêmicas em ordem cronológica com navegação direta para autores e coautores.</p>
+      <ol class="pub-list">
+        
+        <li class="pub-item">
+          <p><span class="pub-year">2025</span>Mendes, C. E.; Souza, M. C.; Silva, A. E. (2025). Integração de Grafos de Conhecimento e Modelos de Linguagem na Iniciação Científica. · DOI: <code>10.1000/ufrrj.kg.2025.008</code></p>
+          <div class="people-inline">
+            <span class="note">Autores:</span>
+            <a class="person-pill" href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>
+            <a class="person-pill" href="exemplos/perfis/mariana-souza.html">Mariana Costa Souza</a>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+          </div>
+        </li>
+        <li class="pub-item">
+          <p><span class="pub-year">2025</span>Pereira, J. E.; Silva, A. E. (2025). Protótipo de aplicação para organização semântica de dados acadêmicos (Evento Universitário). · DOI: <code>10.1000/ufrrj.web.2025.003</code></p>
+          <div class="people-inline">
+            <span class="note">Autores:</span>
+            <a class="person-pill" href="exemplos/perfis/joao-pereira.html">João Exemplo Pereira</a>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+          </div>
+        </li>
+        <li class="pub-item">
+          <p><span class="pub-year">2024</span>Silva, A. E.; Mendes, C. E.; Pereira, J. E. (2024). Exemplo de publicação sobre dados conectados no ensino superior. · DOI: <code>10.1000/ufrrj.lod.2024.001</code> · <a href="https://openalex.org/W2741809807" target="_blank" rel="noopener noreferrer">Registro OpenAlex ↗</a></p>
+          <div class="people-inline">
+            <span class="note">Autores:</span>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+            <a class="person-pill" href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>
+            <a class="person-pill" href="exemplos/perfis/joao-pereira.html">João Exemplo Pereira</a>
+          </div>
+        </li>
+        <li class="pub-item">
+          <p><span class="pub-year">2022</span>Silva, A. E.; Mendes, C. E. (2022). Exemplo de estudo em representação do conhecimento e ontologias OWL. · DOI: <code>10.1000/ufrrj.owl.2022.015</code></p>
+          <div class="people-inline">
+            <span class="note">Autores:</span>
+            <a class="person-pill" href="exemplos/perfis/ana-silva.html">Profa. Dra. Ana Exemplo da Silva</a>
+            <a class="person-pill" href="exemplos/perfis/carlos-mendes.html">Prof. Dr. Carlos Eduardo Mendes</a>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card semantic-only" id="secao-semantica">
+      <p class="eyebrow">Modo Web Semântica &amp; Linked Open Data</p>
+      <h2>Artefatos Semânticos e Perguntas de Competência (SPARQL)</h2>
       <p class="note">
-        Total no grafo unificado validado com <code>rdflib</code>: <strong>1013 triplas RDF</strong> ·
-        Licença: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)</a> ·
-        Atualizado em 2026-11-15.
+        Esta seção técnica exibe os artefatos publicados em OWL 2, SKOS e RDF/Turtle (1013 triplas no grafo unificado) e os resultados reais das 6 consultas SPARQL executadas pelo pipeline <code>codigo-fonte/build.py</code>.
       </p>
       <p>
         <a class="btn-outline" href="documentacao.html">Ver Diagrama &amp; Documentação</a>
         <a class="btn-outline" href="artefatos.html">Inspecionar Ontologia, RDF &amp; SPARQL</a>
+        <a class="btn-outline" href="ontologia/dados.ttl">Baixar dados.ttl</a>
+        <a class="btn-outline" href="ontologia/ontologia.owl">Baixar ontologia.owl</a>
       </p>
-    </section>
-
-    <section class="card">
-      <h2>Perfis de Docentes</h2>
-      <div class="grid-cards">
-        
-        <article class="profile-card">
-          <div>
-            <p class="eyebrow">Docente</p>
-            <h3>Profa. Dra. Ana Exemplo da Silva</h3>
-            <p class="role">Professora Associada</p>
-            <p class="note">Departamento de Computação · Instituto de Ciências Exatas (UFRRJ)</p>
-            <p class="lod-uri">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DocenteAnaSilva</p>
-          </div>
-          <div>
-            <a class="btn" href="exemplos/perfis/ana-silva.html">Abrir perfil semântico</a>
-          </div>
-        </article>
-        
-        <article class="profile-card">
-          <div>
-            <p class="eyebrow">Docente</p>
-            <h3>Prof. Dr. Carlos Eduardo Mendes</h3>
-            <p class="role">Professor Adjunto</p>
-            <p class="note">Departamento de Computação · Instituto de Ciências Exatas (UFRRJ)</p>
-            <p class="lod-uri">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DocenteCarlosMendes</p>
-          </div>
-          <div>
-            <a class="btn" href="exemplos/perfis/carlos-mendes.html">Abrir perfil semântico</a>
-          </div>
-        </article>
-        
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Perfis de Discentes</h2>
-      <div class="grid-cards">
-        
-        <article class="profile-card">
-          <div>
-            <p class="eyebrow">Discente</p>
-            <h3>João Exemplo Pereira</h3>
-            <p class="role">Discente de Sistemas de Informação</p>
-            <p class="note">Instituto de Ciências Exatas (UFRRJ) · Ingresso: 2024</p>
-            <p class="lod-uri">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DiscenteJoaoPereira</p>
-          </div>
-          <div>
-            <a class="btn" href="exemplos/perfis/joao-pereira.html">Abrir perfil semântico</a>
-          </div>
-        </article>
-        
-        <article class="profile-card">
-          <div>
-            <p class="eyebrow">Discente</p>
-            <h3>Mariana Costa Souza</h3>
-            <p class="role">Discente de Ciência da Computação</p>
-            <p class="note">Instituto de Ciências Exatas (UFRRJ) · Ingresso: 2023</p>
-            <p class="lod-uri">https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#DiscenteMarianaSouza</p>
-          </div>
-          <div>
-            <a class="btn" href="exemplos/perfis/mariana-souza.html">Abrir perfil semântico</a>
-          </div>
-        </article>
-        
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Artefatos Semânticos e Linked Open Data</h2>
-      <ul class="clean-list">
-        <li><strong>Visualizador de Artefatos (Código Formatado):</strong> <a href="artefatos.html"><code>artefatos.html</code></a> · <a href="documentacao.html"><code>documentacao.html</code></a></li>
-        <li><strong>Ontologia de Aplicação (OWL 2):</strong> <a href="ontologia/ontologia.ttl"><code>ontologia/ontologia.ttl</code> (Turtle)</a> · <a href="ontologia/ontologia.owl"><code>ontologia/ontologia.owl</code> (RDF/XML)</a></li>
-        <li><strong>Taxonomia Facetada e Vocabulário Controlado (SKOS):</strong> <a href="ontologia/taxonomia_pessoas.ttl"><code>ontologia/taxonomia_pessoas.ttl</code></a></li>
-        <li><strong>Grafo de Dados e Perfis (RDF / Turtle):</strong> <a href="ontologia/dados.ttl"><code>ontologia/dados.ttl</code></a></li>
-        <li><strong>Consultas SPARQL (Perguntas de Competência 01 a 06):</strong> <a href="artefatos.html#consultas-sparql">Ver queries e resultados</a> · <a href="https://github.com/DavidsonWasserman/trabalho-web-semantica/blob/main/consultas/resultados/resultados_sparql.md" target="_blank" rel="noopener noreferrer">Markdown no GitHub ↗</a></li>
-        <li><strong>Links Externos LOD:</strong> UFRRJ (<a href="http://www.wikidata.org/entity/Q7834196" target="_blank" rel="noopener noreferrer">Wikidata Q7834196</a>, <a href="http://dbpedia.org/resource/Federal_Rural_University_of_Rio_de_Janeiro" target="_blank" rel="noopener noreferrer">DBpedia</a>), áreas de conhecimento via <code>skos:exactMatch</code> e ORCID/Lattes.</li>
+      <ul class="clean-list" style="margin-bottom:1rem;">
+        <li><strong>Fonte estruturada:</strong> <code>codigo-fonte/dados_perfis.json</code> gera simultaneamente HTML, JSON-LD embutido e <code>ontologia/dados.ttl</code>.</li>
+        <li><strong>Links Externos LOD:</strong> UFRRJ (<a href="http://www.wikidata.org/entity/Q7834196" target="_blank" rel="noopener noreferrer">Wikidata Q7834196</a>, <a href="http://dbpedia.org/resource/Federal_Rural_University_of_Rio_de_Janeiro" target="_blank" rel="noopener noreferrer">DBpedia</a>), áreas via <code>skos:exactMatch</code> e ORCID/Lattes via <code>rdfs:seeAlso</code>.</li>
       </ul>
-    </section>
-
-    <section class="card">
-      <h2>Perguntas de Competência Executadas via SPARQL</h2>
-      <p class="note">Resultados gerados em tempo de build pelo script <code>codigo-fonte/build.py</code> diretamente sobre os arquivos OWL/RDF do repositório.</p>
       
         <div class="sparql-item">
           <p><strong>1. Quais são os docentes cadastrados e seus respectivos departamentos ou unidades acadêmicas?</strong> (<a href="artefatos.html#consultas-sparql">ver query completa</a> · <a href="consultas/consulta01.rq">consulta01.rq</a> — 2 resultado(s))</p>
           <p class="note">Utiliza as classes <code>acad:Docente</code>, <code>acad:Departamento</code> e <code>acad:UnidadeAcademica</code> conectadas pelas propriedades de objeto <code>acad:lotadoEm</code> e <code>acad:parteDeUnidade</code>, além das propriedades de dados <code>acad:nome</code>, <code>acad:cargoOuFuncao</code>, <code>acad:nomeOrganizacao</code> e <code>acad:sigla</code>.</p>
           <div style="overflow-x:auto;">
             <table class="data-table">
-              <thead><tr><th>docente</th><th>nomeDocente</th><th>cargo</th><th>nomeDepartamento</th><th>nomeUnidade</th><th>siglaUnidade</th></tr></thead>
+              <thead><tr><th scope="col">docente</th><th scope="col">nomeDocente</th><th scope="col">cargo</th><th scope="col">nomeDepartamento</th><th scope="col">nomeUnidade</th><th scope="col">siglaUnidade</th></tr></thead>
               <tbody><tr><td><code>recurso:DocenteCarlosMendes</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Professor Adjunto</code></td><td><code>Departamento de Computação</code></td><td><code>Instituto de Ciências Exatas</code></td><td><code>ICEx</code></td></tr><tr><td><code>recurso:DocenteAnaSilva</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Professora Associada</code></td><td><code>Departamento de Computação</code></td><td><code>Instituto de Ciências Exatas</code></td><td><code>ICEx</code></td></tr></tbody>
             </table>
           </div>
@@ -139,7 +378,7 @@
           <p class="note">Relaciona <code>acad:Discente</code> a <code>acad:Curso</code> por meio de <code>acad:matriculadoEm</code>, navegando até <code>acad:UnidadeAcademica</code> via <code>acad:oferecidoPorUnidade</code> e filtrando por curso (<code>acad:nomeCurso</code> contendo &#x27;sistemas de informação&#x27;).</p>
           <div style="overflow-x:auto;">
             <table class="data-table">
-              <thead><tr><th>discente</th><th>nomeDiscente</th><th>nomeCurso</th><th>anoIngresso</th><th>periodoAtual</th><th>nomeUnidade</th></tr></thead>
+              <thead><tr><th scope="col">discente</th><th scope="col">nomeDiscente</th><th scope="col">nomeCurso</th><th scope="col">anoIngresso</th><th scope="col">periodoAtual</th><th scope="col">nomeUnidade</th></tr></thead>
               <tbody><tr><td><code>recurso:DiscenteJoaoPereira</code></td><td><code>João Exemplo Pereira</code></td><td><code>Bacharelado em Sistemas de Informação</code></td><td><code>2024</code></td><td><code>5º período</code></td><td><code>Instituto de Ciências Exatas</code></td></tr></tbody>
             </table>
           </div>
@@ -150,7 +389,7 @@
           <p class="note">Conecta <code>acad:Docente</code> à classe <code>acad:AreaConhecimento</code> (subclasse de <code>skos:Concept</code>) via <code>acad:atuaEmArea</code>, filtrando pela área &#x27;Dados Abertos&#x27; e recuperando as referências externas LOD (Wikidata e DBpedia) ligadas por <code>skos:exactMatch</code>.</p>
           <div style="overflow-x:auto;">
             <table class="data-table">
-              <thead><tr><th>docente</th><th>nomeDocente</th><th>nomeArea</th><th>linkExternoLOD</th></tr></thead>
+              <thead><tr><th scope="col">docente</th><th scope="col">nomeDocente</th><th scope="col">nomeArea</th><th scope="col">linkExternoLOD</th></tr></thead>
               <tbody><tr><td><code>recurso:DocenteCarlosMendes</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Dados Abertos</code></td><td><code>dbr:Open_data</code></td></tr><tr><td><code>recurso:DocenteCarlosMendes</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Dados Abertos</code></td><td><code>wd:Q309901</code></td></tr><tr><td><code>recurso:DocenteAnaSilva</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Dados Abertos</code></td><td><code>dbr:Open_data</code></td></tr><tr><td><code>recurso:DocenteAnaSilva</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Dados Abertos</code></td><td><code>wd:Q309901</code></td></tr></tbody>
             </table>
           </div>
@@ -161,7 +400,7 @@
           <p class="note">Consulta multi-entidade que cruza três classes distintas (<code>acad:ProjetoPesquisa</code>, <code>acad:Docente</code> e <code>acad:Discente</code>) através da propriedade <code>acad:participaDeProjeto</code>, recuperando ainda o curso do discente via <code>acad:matriculadoEm</code>.</p>
           <div style="overflow-x:auto;">
             <table class="data-table">
-              <thead><tr><th>tituloProjeto</th><th>nomeDocente</th><th>nomeDiscente</th><th>nomeCursoDiscente</th></tr></thead>
+              <thead><tr><th scope="col">tituloProjeto</th><th scope="col">nomeDocente</th><th scope="col">nomeDiscente</th><th scope="col">nomeCursoDiscente</th></tr></thead>
               <tbody><tr><td><code>Grafos de Conhecimento e IA Explicável no Ensino Superior</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Mariana Costa Souza</code></td><td><code>Bacharelado em Ciência da Computação</code></td></tr><tr><td><code>Projeto Exemplo de Dados Abertos</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>João Exemplo Pereira</code></td><td><code>Bacharelado em Sistemas de Informação</code></td></tr><tr><td><code>Projeto Exemplo de Dados Abertos</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Mariana Costa Souza</code></td><td><code>Bacharelado em Ciência da Computação</code></td></tr><tr><td><code>Projeto Exemplo de Dados Abertos</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>João Exemplo Pereira</code></td><td><code>Bacharelado em Sistemas de Informação</code></td></tr><tr><td><code>Projeto Exemplo de Dados Abertos</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Mariana Costa Souza</code></td><td><code>Bacharelado em Ciência da Computação</code></td></tr></tbody>
             </table>
           </div>
@@ -172,7 +411,7 @@
           <p class="note">Utiliza <code>acad:Publicacao</code> e <code>acad:temAutor</code> ligando tanto o docente alvo (Profa. Dra. Ana Exemplo da Silva) quanto os demais autores (<code>?coautor != ?docente</code>), retornando metadados bibliográficos (<code>acad:tituloPublicacao</code>, <code>acad:anoPublicacao</code>, <code>acad:doi</code>) e o papel de cada coautor.</p>
           <div style="overflow-x:auto;">
             <table class="data-table">
-              <thead><tr><th>tituloPublicacao</th><th>anoPublicacao</th><th>doi</th><th>nomeDocente</th><th>nomeCoautor</th><th>papelCoautor</th></tr></thead>
+              <thead><tr><th scope="col">tituloPublicacao</th><th scope="col">anoPublicacao</th><th scope="col">doi</th><th scope="col">nomeDocente</th><th scope="col">nomeCoautor</th><th scope="col">papelCoautor</th></tr></thead>
               <tbody><tr><td><code>Integração de Grafos de Conhecimento e Modelos de Linguagem na Iniciação Científica</code></td><td><code>2025</code></td><td><code>10.1000/ufrrj.kg.2025.008</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Mariana Costa Souza</code></td><td><code>Discente de Ciência da Computação</code></td></tr><tr><td><code>Integração de Grafos de Conhecimento e Modelos de Linguagem na Iniciação Científica</code></td><td><code>2025</code></td><td><code>10.1000/ufrrj.kg.2025.008</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Professor Adjunto</code></td></tr><tr><td><code>Protótipo de aplicação para organização semântica de dados acadêmicos</code></td><td><code>2025</code></td><td><code>10.1000/ufrrj.web.2025.003</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>João Exemplo Pereira</code></td><td><code>Discente de Sistemas de Informação</code></td></tr><tr><td><code>Exemplo de publicação sobre dados conectados no ensino superior</code></td><td><code>2024</code></td><td><code>10.1000/ufrrj.lod.2024.001</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>João Exemplo Pereira</code></td><td><code>Discente de Sistemas de Informação</code></td></tr><tr><td><code>Exemplo de publicação sobre dados conectados no ensino superior</code></td><td><code>2024</code></td><td><code>10.1000/ufrrj.lod.2024.001</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Professor Adjunto</code></td></tr><tr><td><code>Exemplo de estudo em representação do conhecimento e ontologias OWL</code></td><td><code>2022</code></td><td><code>10.1000/ufrrj.owl.2022.015</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>Professor Adjunto</code></td></tr></tbody>
             </table>
           </div>
@@ -183,7 +422,7 @@
           <p class="note">Demonstra Property Paths SPARQL 1.1 (<code>(acad:lotadoEm/acad:parteDeUnidade)|(acad:matriculadoEm/acad:oferecidoPorUnidade)</code>) sobre a superclasse <code>acad:Pessoa</code>, unificando docentes e discentes vinculados ao Instituto de Ciências Exatas (ICEx).</p>
           <div style="overflow-x:auto;">
             <table class="data-table">
-              <thead><tr><th>pessoa</th><th>nomePessoa</th><th>tipoVinculo</th><th>cargo</th><th>nomeUnidade</th><th>siglaUnidade</th></tr></thead>
+              <thead><tr><th scope="col">pessoa</th><th scope="col">nomePessoa</th><th scope="col">tipoVinculo</th><th scope="col">cargo</th><th scope="col">nomeUnidade</th><th scope="col">siglaUnidade</th></tr></thead>
               <tbody><tr><td><code>recurso:DiscenteJoaoPereira</code></td><td><code>João Exemplo Pereira</code></td><td><code>acad:Discente</code></td><td><code>Discente de Sistemas de Informação</code></td><td><code>Instituto de Ciências Exatas</code></td><td><code>ICEx</code></td></tr><tr><td><code>recurso:DiscenteMarianaSouza</code></td><td><code>Mariana Costa Souza</code></td><td><code>acad:Discente</code></td><td><code>Discente de Ciência da Computação</code></td><td><code>Instituto de Ciências Exatas</code></td><td><code>ICEx</code></td></tr><tr><td><code>recurso:DocenteCarlosMendes</code></td><td><code>Prof. Dr. Carlos Eduardo Mendes</code></td><td><code>acad:Docente</code></td><td><code>Professor Adjunto</code></td><td><code>Instituto de Ciências Exatas</code></td><td><code>ICEx</code></td></tr><tr><td><code>recurso:DocenteAnaSilva</code></td><td><code>Profa. Dra. Ana Exemplo da Silva</code></td><td><code>acad:Docente</code></td><td><code>Professora Associada</code></td><td><code>Instituto de Ciências Exatas</code></td><td><code>ICEx</code></td></tr></tbody>
             </table>
           </div>
@@ -193,7 +432,8 @@
   </main>
 
   <footer class="site-footer">
-    Trabalho de Web Semântica e Linked Open Data — Departamento de Computação / ICEx / UFRRJ.
+    <span>Departamento de Computação / ICEx / UFRRJ · Licença: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)</a> · Atualizado em 2026-11-30.</span>
+    <button type="button" class="btn-outline" data-enable-semantic="secao-semantica">Ativar Modo Web Semântica</button>
   </footer>
 </body>
 </html>

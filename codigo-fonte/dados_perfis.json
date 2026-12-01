@@ -1,6 +1,6 @@
 {
   "projeto": {
-    "titulo": "Diretório Semântico de Perfis Acadêmicos — UFRRJ",
+    "titulo": "Portal de Perfis Acadêmicos — UFRRJ",
     "subtitulo": "Universidade Federal Rural do Rio de Janeiro · Instituto de Ciências Exatas (ICEx)",
     "base_url": "https://davidsonwasserman.github.io/trabalho-web-semantica",
     "namespace_ontologia": "https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/ontologia.owl#",
@@ -8,7 +8,7 @@
     "namespace_dados": "https://davidsonwasserman.github.io/trabalho-web-semantica/ontologia/dados.ttl#",
     "licenca": "https://creativecommons.org/licenses/by/4.0/",
     "licenca_nome": "Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)",
-    "data_atualizacao": "2026-11-15",
+    "data_atualizacao": "2026-11-30",
     "fonte": "Perfis demonstrativos baseados nos modelos da disciplina Web Semântica e Linked Open Data (DCC/ICEx/UFRRJ) + dados acadêmicos fictícios complementares."
   },
   "instituicoes": [

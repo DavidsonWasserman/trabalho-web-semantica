@@ -4,7 +4,7 @@ Trabalho prático da disciplina **Web Semântica e Linked Open Data** (Departame
 
 - **Repositório Git:** `git@github.com:DavidsonWasserman/trabalho-web-semantica.git`
 - **Endereço Público (GitHub Pages):** https://davidsonwasserman.github.io/trabalho-web-semantica/
-- **Status Atual:** Versão Inicial (`v0.1`) — estrutura ponta a ponta para o checkpoint de andamento em 25/11 e evolução final para entrega em 01/12.
+- **Status Atual:** Versão Final (`v1.0`) — portal operacional com alternância para Modo Web Semântica, ontologia OWL 2, taxonomia SKOS, dados RDF e 6 consultas SPARQL validadas para entrega em 01/12/2026.
 
 ---
 
@@ -12,6 +12,15 @@ Trabalho prático da disciplina **Web Semântica e Linked Open Data** (Departame
 
 - **Davidson Wasserman** — Graduando em Sistemas de Informação (UFRRJ)
 - **Nicolas Duarte** — Graduando em Sistemas de Informação (UFRRJ)
+
+---
+
+## Vídeo de Apresentação
+
+- **Link do vídeo (YouTube / Google Drive):** _inserir link público/não listado antes do envio final_
+- **Divisão da apresentação:**
+  1. **Davidson Wasserman:** Contextualização, demonstração operacional do portal (busca, filtros, perfis, projetos e coautorias), ativação do Modo Web Semântica (JSON-LD/LOD) e geração automática JSON → HTML + RDF (`codigo-fonte/build.py`).
+  2. **Nicolas Duarte:** Modelagem ontológica (OWL 2, reificação, disjunções), vocabulários e taxonomia SKOS (`pes:`), política LOD (`owl:sameAs` vs. `skos:exactMatch`), consultas SPARQL e validação no Protégé/HermiT.
 ---
 
 ## Endereços Públicos (URIs e Artefatos)
@@ -35,7 +44,10 @@ Trabalho prático da disciplina **Web Semântica e Linked Open Data** (Departame
 ```text
 TrabalhoWebSemantica/
 ├── README.md
-├── index.html                        # Diretório público gerado automaticamente
+├── index.html                        # Portal operacional gerado automaticamente
+├── documentacao.html                 # Visualizador web da documentação e do diagrama
+├── artefatos.html                    # Inspetor web de OWL, SKOS, dados RDF e SPARQL
+├── portal.js                         # Filtros operacionais e alternância do Modo Web Semântica
 ├── estilos.css                       # Folha de estilos baseada no modelo do professor
 ├── foto-exemplo.svg                  # Avatar SVG para os perfis
 ├── paginaTrabalho/                   # Modelos HTML/CSS originais fornecidos pelo professor
@@ -48,7 +60,10 @@ TrabalhoWebSemantica/
 │   ├── vocabularios.md               # Pesquisa FOAF, Schema.org, VIVO, BIBO, DCTerms e SKOS
 │   ├── ontologia.md                  # Classes, propriedades, restrições OWL e inferências
 │   ├── diagrama.mmd                  # Fonte Mermaid do diagrama da ontologia
-│   └── diagrama.svg                  # Diagrama visual da ontologia
+│   ├── diagrama.svg                  # Diagrama visual vetorial da ontologia
+│   ├── diagrama.png                  # Versão PNG do diagrama da ontologia
+│   ├── relato-andamento.md           # Relato técnico do checkpoint de 25/11
+│   └── relato-andamento.pdf          # Versão em PDF do relato de andamento
 ├── ontologia/
 │   ├── ontologia.owl                 # Ontologia OWL 2 (RDF/XML) gerada a partir do Turtle
 │   ├── ontologia.ttl                 # Ontologia OWL 2 (Turtle) compatível com Protégé/HermiT

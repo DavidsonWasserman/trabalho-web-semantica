@@ -5,7 +5,7 @@ Este documento foi gerado automaticamente por `codigo-fonte/build.py` utilizando
 - `ontologia/taxonomia_pessoas.ttl`
 - `ontologia/dados.ttl`
 
-**Data da última execução:** 2026-11-15
+**Data da última execução:** 2026-11-30
 
 ---
 
