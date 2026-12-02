@@ -17,10 +17,10 @@ Trabalho prático da disciplina **Web Semântica e Linked Open Data** (Departame
 
 ## Vídeo de Apresentação
 
-- **Link do vídeo (YouTube / Google Drive):** _inserir link público/não listado antes do envio final_
-- **Divisão da apresentação:**
-  1. **Davidson Wasserman:** Contextualização, demonstração operacional do portal (busca, filtros, perfis, projetos e coautorias), ativação do Modo Web Semântica (JSON-LD/LOD) e geração automática JSON → HTML + RDF (`codigo-fonte/build.py`).
-  2. **Nicolas Duarte:** Modelagem ontológica (OWL 2, reificação, disjunções), vocabulários e taxonomia SKOS (`pes:`), política LOD (`owl:sameAs` vs. `skos:exactMatch`), consultas SPARQL e validação no Protégé/HermiT.
+- **Link do vídeo (YouTube / Google Drive):** [Video apresentando o trabalho](https://drive.google.com/file/d/1iW5y-7oudvfVjnjsL5pcy82Qeyw5AGEn/view?usp=sharing)
+- **Divisão da apresentação (~5 minutos no portal publicado):**
+  1. **Davidson Wasserman (~2m30s):** Contextualização, demonstração operacional do portal (busca, filtros, perfis, projetos e coautorias) e ativação do Modo Web Semântica (Hash URI, tags SKOS e JSON-LD embutido).
+  2. **Nicolas Duarte (~2m30s):** Diagrama e decisões ontológicas (OWL 2, reificação, não-disjunção), vocabulários e taxonomia SKOS (`pes:`), política LOD (`owl:sameAs` vs. `skos:exactMatch`), artefatos publicados e as 6 consultas SPARQL.
 ---
 
 ## Endereços Públicos (URIs e Artefatos)
